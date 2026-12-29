@@ -30,11 +30,11 @@ Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
 | `npm run migrar:aiven` | Aplica `migrations/` no Aiven |
 | `npm run usuario email "Nome" papel` | Cadastra quem entra no painel, ou muda o papel |
 | `npm run importar` | Cria posts a partir dos arquivos `.md` da pasta `posts/`; veja abaixo |
-| `npm run publicar` | Gera o site com os posts do Aiven, confere e publica em produção |
+| `npm run publicar` | Alternativa manual ao build automático: gera o site com os posts do Aiven, confere e publica em produção |
 | `npm run cpu 24` | CPU do painel nas últimas 24 horas e se houve interrupção (erro 1102). Requer `npx cf auth login` |
 
 Só existe o ambiente de produção: https://blog.jnazario.com e https://painel.jnazario.com/admin.
-Até o build automático (etapa 5 do plano), publicar um post no painel só aparece no site depois de `npm run publicar`.
+O site se atualiza sozinho: a cada 5 minutos o cron publica os agendados que venceram e, se algo mudou, chama o Deploy Hook. O build leva cerca de 1 minuto.
 O `DEPLOY_HOOK_URL` é um segredo do Worker, gravado só no painel da Cloudflare (**Settings > Variables and Secrets**). Os deploys não mexem nele.
 
 ### Build na Cloudflare (Workers Builds)
@@ -44,10 +44,10 @@ O `DEPLOY_HOOK_URL` é um segredo do Worker, gravado só no painel da Cloudflare
 | Repositório e branch | `jefnazario/blog-nazario-sistemas`, `main` |
 | Build command | `npm run build:nuvem` |
 | Deploy command | `npx cf deploy --prebuilt` |
-| Builds de outras branches | desligados |
+| Builds de outras branches | não usados; recomendado desligar |
 | Segredos de build | `BLOG_BUILD_DATABASE_URL` e `AIVEN_CA`, com os valores de `.env.aiven`. Ficam em **Settings > Build > Build variables and secrets**, não na seção "Variables and Secrets" do Worker |
 
-Um push na `main` ou o Deploy Hook gera o site e publica. Se o build falhar, o site anterior continua no ar.
+Um push na `main` ou o Deploy Hook gera o site e publica. Se o build falhar, o site anterior continua no ar e não há nova tentativa automática: veja o motivo em **Deployments/Builds** no painel da Cloudflare e rode o build de novo por lá, ou use `npm run publicar`.
 O painel só responde no domínio `PAINEL` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
 
@@ -66,7 +66,7 @@ Coloque um arquivo `.md` por post em `posts/`, que fica fora do Git. O modelo é
 
 As palavras podem ser combinadas: `npm run importar datas conferir`.
 
-Post agendado: às 9h o cron o marca como publicado no banco, mas o site só muda com `npm run publicar`. Rode o comando depois das 9h05. Até lá, o log do Worker registra que o build não foi disparado; é esperado até a etapa 5.
+Post agendado: entra no site sozinho, até cerca de 7 minutos depois do horário (cron de 5 minutos mais o build). Quem já saiu ou está agendado pode ser corrigido no arquivo, seguido de `npm run importar atualizar`.
 
 Para usar outra pasta: `npm run importar C:\caminho\da\pasta`.
 
