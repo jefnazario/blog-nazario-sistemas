@@ -2,8 +2,8 @@ import { bindings, defineConfig, triggers } from "cf/config";
 
 // Valores provisórios: os IDs, o domínio, o time e os AUDs reais entram na etapa 2 do plano.
 const ambientes = {
-  production: { worker: "blog", hyperdrive: "0123456789abcdef0123456789abcdef", r2: "blog-media", dominio: "blog.seudominio.com.br", painel: "painel.seudominio.com.br", aud: "aud-teste" },
-  staging: { worker: "blog-staging", hyperdrive: "1123456789abcdef0123456789abcdef", r2: "blog-media-staging", dominio: "staging.seudominio.com.br", painel: "painel-staging.seudominio.com.br", aud: "aud-staging-a-definir" },
+  production: { worker: "blog", hyperdrive: "0123456789abcdef0123456789abcdef", dominio: "blog.seudominio.com.br", painel: "painel.seudominio.com.br", aud: "aud-teste" },
+  staging: { worker: "blog-staging", hyperdrive: "1123456789abcdef0123456789abcdef", dominio: "staging.seudominio.com.br", painel: "painel-staging.seudominio.com.br", aud: "aud-staging-a-definir" },
 };
 
 export default defineConfig(({ mode }) => {
@@ -22,7 +22,6 @@ export default defineConfig(({ mode }) => {
       },
       env: {
         BANCO: bindings.hyperdrive({ id: a.hyperdrive }),
-        MEDIA: bindings.r2({ name: a.r2 }),
         DEPLOY_HOOK_URL: bindings.secret(),
         PAINEL_HOST: bindings.text(a.painel),
         ACCESS_TEAM_DOMAIN: bindings.text("http://127.0.0.1:4599"),

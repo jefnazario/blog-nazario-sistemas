@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
+import { Id } from "../../../lib/edicao";
 import { dispararSePendente, publicarPost } from "../../../lib/publicacao";
 
 export const prerender = false;
 
-// O driver devolve bigint como texto; por isso o id é uma string de dígitos.
-const Entrada = z.object({ id: z.string().regex(/^\d{1,18}$/), versao: z.int().positive() });
+const Entrada = z.object({ id: Id, versao: z.int().positive() });
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const { db, usuario } = locals;

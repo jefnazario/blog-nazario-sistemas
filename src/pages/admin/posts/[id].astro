@@ -1,0 +1,36 @@
+---
+import Painel from "../../../layouts/Painel.astro";
+import { Id, podeEditar } from "../../../lib/edicao";
+
+export const prerender = false;
+
+const { db, usuario } = Astro.locals;
+const id = Id.safeParse(Astro.params.id);
+const post = id.success
+  ? (
+      await db.query<{ id: string; titulo: string; resumo: string; conteudo_md: string; status: string; versao: number; autor_id: string }>(
+        "SELECT id, titulo, resumo, conteudo_md, status, versao, autor_id FROM posts WHERE id = $1",
+        [id.data],
+      )
+    ).rows[0]
+  : undefined;
+if (!post) return new Response("Post não encontrado", { status: 404 });
+if (!podeEditar(usuario, post)) return new Response("Sem permissão", { status: 403 });
+---
+<Painel titulo={`Editar: ${post.titulo}`}>
+  <p><a href="/admin">Todos os posts</a></p>
+  <h1>Editar post</h1>
+  <form id="editor" data-id={post.id} data-versao={post.versao}>
+    <label for="titulo">Título</label>
+    <input id="titulo" name="titulo" required maxlength="200" value={post.titulo} />
+    <label for="resumo">Resumo</label>
+    <textarea id="resumo" name="resumo" rows="2" maxlength="500" set:text={post.resumo} />
+    <label for="conteudo_md">Texto em Markdown</label>
+    <textarea id="conteudo_md" name="conteudo_md" rows="24" maxlength="500000" set:text={`\n${post.conteudo_md}`} />
+    <button>Salvar</button>
+    <p id="situacao" role="status"></p>
+  </form>
+  <script>
+    import "../../../scripts/editor";
+  </script>
+</Painel>

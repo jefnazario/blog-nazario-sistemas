@@ -1,15 +1,10 @@
 // Aplica, em ordem, os .sql de uma pasta que ainda não rodaram.
 // Uso: node --env-file=.env.migracao scripts/migrar.mjs [pasta]
 import { readdir, readFile } from "node:fs/promises";
-import pg from "pg";
+import { conectarAdmin } from "./conexao-admin.mjs";
 
 const pasta = process.argv[2] ?? "migrations";
-const ca = process.env.AIVEN_CA;
-const db = new pg.Client({
-  connectionString: process.env.BLOG_ADMIN_DATABASE_URL,
-  ssl: ca ? { ca, rejectUnauthorized: true } : false,
-});
-await db.connect();
+const db = await conectarAdmin();
 try {
   await db.query("SELECT pg_advisory_lock(727001)"); // impede duas execuções juntas
   await db.query(

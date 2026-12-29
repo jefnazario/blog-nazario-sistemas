@@ -9,4 +9,4 @@ export async function conectar(usuario: keyof typeof senhas = "blog_app") {
 }
 
 export const buscarPost = async (db: pg.Client, slug: string) =>
-  (await db.query("SELECT id, status, versao, publicado_em, agendado_para FROM posts WHERE slug = $1", [slug])).rows[0];
+  (await db.query("SELECT id, titulo, conteudo_md, status, versao, publicado_em, agendado_para FROM posts WHERE slug = $1", [slug])).rows[0];

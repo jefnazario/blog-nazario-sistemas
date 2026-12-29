@@ -20,6 +20,17 @@ Requer Node 24. Na primeira vez, copie `.env.example` para `.env` e `.dev.vars.e
 
 Os posts são lidos ao iniciar o `npm run dev`. Reinicie-o para ver no site algo publicado pelo painel.
 
+### Comandos que usam o Aiven
+
+Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
+
+| Comando | O que faz |
+|---|---|
+| `npm run migrar:aiven` | Aplica `migrations/` no Aiven |
+| `npm run usuario email "Nome" papel` | Cadastra quem entra no painel, ou muda o papel |
+| `npm run build:staging` e `npm run deploy:staging` | Gera e publica o ambiente de testes |
+| `npm run medicao:criar`, `npm run cpu 24` e `npm run medicao:limpar` | Medição de CPU da etapa 2; temporários |
+
 `cloudflare.config.ts` ainda tem IDs, domínio e AUDs provisórios. Não faça deploy antes de trocá-los.
 O painel só responde no domínio `painel` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.

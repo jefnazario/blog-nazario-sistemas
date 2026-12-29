@@ -9,9 +9,9 @@ const { rows: posts } = await db.query<{ id: string; titulo: string; status: str
 );
 ---
 <Painel titulo="Painel">
-  <h1>Painel</h1>
+  <h1>Posts</h1>
   <p>Você entrou como {usuario.nome} ({usuario.papel}).</p>
-  <ul>
-    {posts.map((p) => <li>{p.titulo} — {p.status}</li>)}
+  <ul class="posts">
+    {posts.map((p) => <li><a href={`/admin/posts/${p.id}`}>{p.titulo}</a> <span>{p.status}</span></li>)}
   </ul>
 </Painel>
