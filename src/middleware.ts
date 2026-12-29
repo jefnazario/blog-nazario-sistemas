@@ -2,13 +2,27 @@ import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { comBanco } from "./lib/banco";
+import { SITE } from "./site";
 
-const { ACCESS_TEAM_DOMAIN, ACCESS_AUD } = env;
+const { ACCESS_TEAM_DOMAIN, ACCESS_AUD, PAINEL_HOST } = env;
 const jwks = createRemoteJWKSet(new URL(`${ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`));
 const negar = (motivo: string) => new Response(motivo, { status: 403 });
 
+// public/_headers não vale para respostas do Worker. frame-ancestors impede que o blog embuta o painel.
+const SEGURANCA = {
+  "content-security-policy":
+    `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' ${SITE.midia}; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+};
+
 export const onRequest = defineMiddleware(async (ctx, next) => {
   if (!/^\/admin(\/|$)/.test(ctx.url.pathname)) return next();
+
+  // O mesmo Worker atende o blog; o painel só existe no domínio dele. Em `cf dev` tudo é localhost.
+  if (!import.meta.env.DEV && ctx.url.hostname !== PAINEL_HOST) {
+    return new Response("Página não encontrada", { status: 404 });
+  }
 
   const { method, headers } = ctx.request;
   if (method !== "GET" && method !== "HEAD" && headers.get("origin") !== ctx.url.origin) {
@@ -41,6 +55,9 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     Object.assign(ctx.locals, { db, usuario: rows[0] });
     const resposta = await next();
     // A página sai em streaming; termine-a antes de fechar a conexão.
-    return new Response(await resposta.arrayBuffer(), resposta);
+    const pronta = new Response(await resposta.arrayBuffer(), resposta);
+    // Em `cf dev`, o Vite usa scripts embutidos, que esta política bloquearia.
+    if (!import.meta.env.DEV) for (const [nome, valor] of Object.entries(SEGURANCA)) pronta.headers.set(nome, valor);
+    return pronta;
   });
 });

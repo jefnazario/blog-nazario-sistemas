@@ -5,7 +5,8 @@ import { onRequest } from "../src/middleware";
 import { POST } from "../src/pages/admin/api/publicar";
 
 const TIME = "http://127.0.0.1:4598";
-const SITE = "https://blog.test";
+const BLOG = "https://blog.test";
+const PAINEL = "https://painel.test";
 let servidor: Server;
 let chave: CryptoKey;
 
@@ -17,8 +18,8 @@ async function token({ email = "dev@example.com", aud = "aud-teste", iss = TIME,
 }
 
 /** Passa a requisição pelo middleware, como o Astro faz. */
-async function pedir(caminho: string, opcoes: RequestInit = {}, jwt?: string) {
-  const request = new Request(SITE + caminho, opcoes);
+async function pedir(caminho: string, opcoes: RequestInit = {}, jwt?: string, origem = PAINEL) {
+  const request = new Request(origem + caminho, opcoes);
   if (jwt) request.headers.set("cf-access-jwt-assertion", jwt);
   const locals: Record<string, any> = {};
   const proximo = vi.fn(async () => new Response("ok"));
@@ -41,7 +42,7 @@ beforeEach(() => void vi.stubEnv("DEV", false)); // sem o atalho de login do `cf
 
 describe("middleware", () => {
   it("deixa o site público passar sem login", async () => {
-    const { resposta, proximo } = await pedir("/administracao");
+    const { resposta, proximo } = await pedir("/administracao", {}, undefined, BLOG);
     expect(resposta.status).toBe(200);
     expect(proximo).toHaveBeenCalledOnce();
   });
@@ -69,7 +70,23 @@ describe("middleware", () => {
     }
   });
 
-  it.each([undefined, "https://mal.test"])("recusa gravação com origem %s", async (origem) => {
+  it.each(["/admin", "/admin/", "/admin/api/publicar"])("não oferece %s no domínio do blog, nem com login", async (caminho) => {
+    const { resposta, proximo } = await pedir(caminho, {}, await token(), BLOG);
+    expect(resposta.status).toBe(404);
+    expect(proximo).not.toHaveBeenCalled();
+  });
+
+  it("aceita gravação feita pelo próprio painel", async () => {
+    const { resposta } = await pedir("/admin/api/publicar", { method: "POST", headers: { origin: PAINEL } }, await token());
+    expect(resposta.status).toBe(200);
+  });
+
+  it("não deixa outro site embutir o painel", async () => {
+    const { resposta } = await pedir("/admin", {}, await token());
+    expect(resposta.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  });
+
+  it.each([undefined, "https://mal.test", BLOG])("recusa gravação com origem %s", async (origem) => {
     const headers: Record<string, string> = origem ? { origin: origem } : {};
     const { resposta } = await pedir("/admin/api/publicar", { method: "POST", headers }, await token());
     expect(resposta.status).toBe(403);
@@ -79,7 +96,7 @@ describe("middleware", () => {
 describe("POST /admin/api/publicar", () => {
   const chamar = (papel: string, corpo: string) =>
     POST({
-      request: new Request(`${SITE}/admin/api/publicar`, { method: "POST", body: corpo }),
+      request: new Request(`${PAINEL}/admin/api/publicar`, { method: "POST", body: corpo }),
       locals: { db: { query: () => { throw new Error("não deveria consultar"); } }, usuario: { id: "1", nome: "X", papel } },
     } as any) as Promise<Response>;
 

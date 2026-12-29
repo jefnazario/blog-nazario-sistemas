@@ -1,6 +1,6 @@
 # Blog
 
-Site estático no Cloudflare Workers, painel em `/admin` e PostgreSQL no Aiven.
+Site estático no Cloudflare Workers, painel em `/admin`, em um subdomínio próprio, e PostgreSQL no Aiven.
 
 ## Desenvolvimento
 
@@ -21,13 +21,14 @@ Requer Node 24. Na primeira vez, copie `.env.example` para `.env` e `.dev.vars.e
 Os posts são lidos ao iniciar o `npm run dev`. Reinicie-o para ver no site algo publicado pelo painel.
 
 `cloudflare.config.ts` ainda tem IDs, domínio e AUDs provisórios. Não faça deploy antes de trocá-los.
+O painel só responde no domínio `painel` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
 
 O aviso `Failed to run dependency scan` ao iniciar o `npm run dev` é inofensivo.
 
 ## Site público
 
-- Nome, frase de abertura, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`.
+- Nome, frase de abertura, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`. O domínio do painel fica só em `cloudflare.config.ts`.
 - Cores e fontes: início de `src/styles/site.css`.
 - Post sem foto de capa ganha um símbolo gerado a partir do endereço dele (`src/lib/simbolo.ts`). Mudar o endereço muda o símbolo.
 - `public/favicon.svg` e `public/cartao.png` (imagem de compartilhamento) são provisórios, até haver um logotipo.
