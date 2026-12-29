@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type pg from "pg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Ignorado, importarPost, lerPost } from "../src/lib/importacao";
+import { importarPost, lerPost } from "../src/lib/importacao";
 import { buscarPost, conectar } from "./apoio/conexao";
 
 const arquivo = (cabecalho: string, corpo = "Texto.") => `---\n${cabecalho}\n---\n\n${corpo}\n`;
@@ -31,7 +31,7 @@ describe("lerPost", () => {
     it("usa os campos conhecidos e tira as versões sociais", () => {
       const { post, avisos } = ficha(PT, "Texto.\n\n---\n\nMais.\n\n**[Falar](https://a.test)**\n\n---\n\n## Versão LinkedIn\n\nA\n\n## Versão Instagram\n\nB");
       expect(avisos).toEqual([]);
-      expect(post).toEqual({ titulo: "Papel: 7 sinais", slug: "papel-sinais", resumo: "Resumo.", tags: [], conteudo_md: "Texto.\n\n---\n\nMais.\n\n**[Falar](https://a.test)**" });
+      expect(post).toEqual({ titulo: "Papel: 7 sinais", slug: "papel-sinais", resumo: "Resumo.", tags: [], idioma: "pt", traducao: "001", conteudo_md: "Texto.\n\n---\n\nMais.\n\n**[Falar](https://a.test)**" });
     });
     it("aceita status e agendamento na ficha", () =>
       expect(ficha(`${PT}\n\n**Status:** agendado\n\n**Agendado para:** 2027-01-01T09:00:00-03:00`).post).toMatchObject({ status: "agendado", agendado_para: "2027-01-01T09:00:00-03:00" }));
@@ -43,9 +43,12 @@ describe("lerPost", () => {
       expect(() => em("2026-12-30T00:00:00Z", "# Post 001\n\n**Título:** T")).toThrow(/não tem a data/);
       expect(() => em("2026-12-30T00:00:00Z", "# Post 001. 45/13/2026\n\n**Título:** T")).toThrow(/data inválida/);
     });
-    it.each([["# Post. English version\n\n**Title:** T", "inglês"], ["# Post. Versión en español\n\n**Título:** T", "espanhol"]])("ignora %j", (topo, idioma) => {
-      expect(() => ficha(topo)).toThrow(Ignorado);
-      expect(() => ficha(topo)).toThrow(idioma);
+    it.each([
+      ["en", "# Post 002. 30/12/2026. English version, markdown\n\n**Title:** T\n\n**Suggested slug:** t-x\n\n**Meta description:** R", "## LinkedIn version (EN)"],
+      ["es", "# Post 002. 30/12/2026. Versión en español, markdown\n\n**Título:** T\n\n**Slug sugerido:** t-x\n\n**Meta description:** R", "## Versión LinkedIn"],
+    ])("lê a versão %s, com a mesma chave de tradução", (idioma, topo, social) => {
+      const { post } = ficha(topo, `Texto.\n\n---\n\n${social}\n\nA`);
+      expect(post).toEqual({ titulo: "T", slug: "t-x", resumo: "R", tags: [], idioma, traducao: "002", conteudo_md: "Texto." });
     });
   });
   it.each([
@@ -54,6 +57,7 @@ describe("lerPost", () => {
     ["titulo: 2027", "Texto.", /^titulo: deve ser um texto/],
     ["titulo: T\nslug: Com Espaço", "Texto.", /^slug: use só/],
     ["titulo: T\nstatus: pronto", "Texto.", /^status: deve ser rascunho/],
+    ["titulo: T\nidioma: fr", "Texto.", /^idioma: deve ser pt, en, es/],
     ["titulo: T\nstatus: agendado", "Texto.", /^agendado_para: é obrigatório/],
     ["titulo: T\nstatus: agendado\nagendado_para: 2027-01-10 09:00", "Texto.", /^agendado_para: use o formato/],
     ["titulo: T\ntags: ['++']", "Texto.", /^tags: /],
@@ -129,6 +133,20 @@ describe("importarPost", () => {
     expect(await buscarPost(db, "importado-a")).toMatchObject({ titulo: "T2", status: "agendado", agendado_para: new Date("2099-01-10T12:00:00Z") });
     await importarPost(db, ler("titulo: T2\nstatus: rascunho").post, { atualizar: true });
     expect(await buscarPost(db, "importado-a")).toMatchObject({ status: "rascunho", agendado_para: null });
+  });
+  it("une as traduções e recusa número ou slug de outro texto", async () => {
+    const versao = (slug: string, idioma: string, extra = "traducao: imp-7") => ler(`titulo: T\nslug: importado-${slug}\nidioma: ${idioma}\n${extra}`).post;
+    const colunas = async () => (await db.query("SELECT slug, idioma, traducao, versao FROM posts WHERE slug LIKE 'importado-%' ORDER BY slug")).rows;
+    await importarPost(db, versao("a", "pt", ""));
+    expect((await importarPost(db, versao("a", "pt"))).situacao).toBe("igual"); // só ganha o vínculo
+    await importarPost(db, versao("b", "en"));
+    expect(await colunas()).toEqual([
+      { slug: "importado-a", idioma: "pt", traducao: "imp-7", versao: 1 },
+      { slug: "importado-b", idioma: "en", traducao: "imp-7", versao: 1 },
+    ]);
+    await expect(importarPost(db, versao("c", "en"))).rejects.toThrow(/já é o post importado-b/);
+    await expect(importarPost(db, versao("a", "es"))).rejects.toThrow(/já é de um post em Português/);
+    expect(await colunas()).toHaveLength(2);
   });
   it("aceita o autor por e-mail ou slug e recusa quem não existe", async () => {
     await importarPost(db, ler("titulo: T\nautor: pessoa-autora").post);

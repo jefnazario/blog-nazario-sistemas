@@ -1,9 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
+import NaoEncontrada from "../components/NaoEncontrada.astro";
+import { PADRAO } from "../idiomas";
 ---
-<Base titulo="Página não encontrada">
-  <div class="largura cabeca">
-    <h1>Página não encontrada</h1>
-    <p>O endereço pode ter mudado. Tente a <a href="/busca">busca</a> ou volte aos <a href="/">textos</a>.</p>
-  </div>
-</Base>
+<NaoEncontrada idioma={PADRAO} />

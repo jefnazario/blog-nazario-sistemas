@@ -4,14 +4,14 @@ import Painel from "../../layouts/Painel.astro";
 export const prerender = false;
 
 const { db, usuario } = Astro.locals;
-const { rows: posts } = await db.query<{ id: string; titulo: string; status: string }>(
-  "SELECT id, titulo, status FROM posts ORDER BY atualizado_em DESC, id DESC LIMIT 50",
+const { rows: posts } = await db.query<{ id: string; titulo: string; status: string; idioma: string }>(
+  "SELECT id, titulo, status, idioma FROM posts ORDER BY atualizado_em DESC, id DESC LIMIT 50",
 );
 ---
 <Painel titulo="Painel">
   <h1>Posts</h1>
   <p>Você entrou como {usuario.nome} ({usuario.papel}).</p>
   <ul class="posts">
-    {posts.map((p) => <li><a href={`/admin/posts/${p.id}`}>{p.titulo}</a> <span>{p.status}</span></li>)}
+    {posts.map((p) => <li><a href={`/admin/posts/${p.id}`}>{p.titulo}</a> <span>{p.status}, {p.idioma.toUpperCase()}</span></li>)}
   </ul>
 </Painel>

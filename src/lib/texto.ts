@@ -1,8 +1,12 @@
+import { IDIOMAS, PADRAO, TEXTOS, type Idioma } from "../idiomas.ts";
+
 const FUSO = "America/Sao_Paulo";
-const extenso = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: FUSO });
+const extenso = Object.fromEntries(
+  IDIOMAS.map((i) => [i, new Intl.DateTimeFormat(TEXTOS[i].lang, { dateStyle: "long", timeZone: FUSO })]),
+) as Record<Idioma, Intl.DateTimeFormat>;
 const iso = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: FUSO });
 
-export const dataPorExtenso = (d: Date) => extenso.format(d);
+export const dataPorExtenso = (d: Date, idioma: Idioma = PADRAO) => extenso[idioma].format(d);
 export const diaIso = (d: Date) => iso.format(d);
 
 /** Minutos de leitura, a 200 palavras por minuto. */

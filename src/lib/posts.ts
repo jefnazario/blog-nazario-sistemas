@@ -1,13 +1,36 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { CAMINHOS, IDIOMAS, PADRAO, type Idioma } from "../idiomas";
 import { POSTS_POR_PAGINA } from "../site";
 
 export type Post = CollectionEntry<"posts">;
 
-/** Todos os publicados, do mais novo para o mais antigo. */
-export const listarPosts = async (): Promise<Post[]> =>
-  (await getCollection("posts")).sort(
+/** Os publicados de um idioma, ou de todos, do mais novo para o mais antigo. */
+export const listarPosts = async (idioma?: Idioma): Promise<Post[]> =>
+  (await getCollection("posts", (p) => !idioma || p.data.idioma === idioma)).sort(
     (a, b) => +b.data.publicado_em - +a.data.publicado_em || a.id.localeCompare(b.id),
   );
+
+/** Um idioma só entra no site quando tem algum texto publicado. O padrão existe sempre. */
+export async function idiomasNoAr(): Promise<Idioma[]> {
+  const posts = await getCollection("posts");
+  return IDIOMAS.filter((i) => i === PADRAO || posts.some((p) => p.data.idioma === i));
+}
+
+export type Versoes = Partial<Record<Idioma, string>>;
+/** O mesmo endereço em cada idioma no ar. */
+export const versoesDe = async (caminho: (c: (typeof CAMINHOS)[Idioma]) => string): Promise<Versoes> =>
+  Object.fromEntries((await idiomasNoAr()).map((i) => [i, caminho(CAMINHOS[i])]));
+
+/** Traduções publicadas de um post, contando com ele mesmo. */
+export const versoesDoPost = (post: Post, todos: Post[]): Versoes =>
+  Object.fromEntries(
+    todos
+      .filter((p) => p.id === post.id || (post.data.traducao !== null && p.data.traducao === post.data.traducao))
+      .map((p) => [p.data.idioma, CAMINHOS[p.data.idioma].post(p.id)]),
+  );
+
+/** Parâmetro das páginas [...x].astro: o caminho sem a barra inicial; vazio na página inicial. */
+export const rota = (caminho: string) => caminho.slice(1) || undefined;
 
 export const totalDePaginas = (posts: Post[]) => Math.max(1, Math.ceil(posts.length / POSTS_POR_PAGINA));
 export const fatiar = (posts: Post[], pagina: number) =>

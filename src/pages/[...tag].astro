@@ -1,0 +1,23 @@
+---
+import Lista from "../components/Lista.astro";
+import { CAMINHOS, TEXTOS } from "../idiomas";
+import Base from "../layouts/Base.astro";
+import { agruparPorTag, idiomasNoAr, listarPosts, rota } from "../lib/posts";
+import { SITE } from "../site";
+
+export async function getStaticPaths() {
+  const paginas = (await idiomasNoAr()).map(async (idioma) =>
+    agruparPorTag(await listarPosts(idioma)).map((tag) => ({
+      params: { tag: rota(CAMINHOS[idioma].tag(tag.slug)) },
+      props: { idioma, tag },
+    })),
+  );
+  return (await Promise.all(paginas)).flat();
+}
+const { idioma, tag } = Astro.props;
+const t = TEXTOS[idioma];
+---
+<Base idioma={idioma} titulo={tag.nome} descricao={t.sobreTag(tag.nome, SITE.nome)} caminho={CAMINHOS[idioma].tag(tag.slug)}>
+  <div class="largura cabeca"><h1>{tag.nome}</h1><p>{t.quantos(tag.posts.length)}</p></div>
+  <div class="largura miolo"><Lista posts={tag.posts} /></div>
+</Base>

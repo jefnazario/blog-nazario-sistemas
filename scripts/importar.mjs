@@ -5,7 +5,8 @@
 //   datas      publica ou agenda pela data da primeira linha da ficha; sem isto, os novos entram como rascunho
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { Ignorado, importarPost, lerPost } from "../src/lib/importacao.ts";
+import { CAMINHOS } from "../src/idiomas.ts";
+import { importarPost, lerPost } from "../src/lib/importacao.ts";
 import { conectarAdmin } from "./conexao-admin.mjs";
 
 const args = process.argv.slice(2);
@@ -25,7 +26,7 @@ if (!arquivos.length) {
 }
 
 const ROTULO = { novo: "novo", igual: "sem mudança", diferente: "já existe", atualizado: "atualizado" };
-const total = { novo: 0, igual: 0, diferente: 0, atualizado: 0, ignorado: 0, erro: 0 };
+const total = { novo: 0, igual: 0, diferente: 0, atualizado: 0, erro: 0 };
 const vistos = new Map();
 let publicou = false;
 const db = await conectarAdmin();
@@ -41,19 +42,18 @@ try {
       const { situacao, status } = await importarPost(db, post, { atualizar, simular });
       total[situacao]++;
       publicou ||= status === "publicado" && (situacao === "novo" || situacao === "atualizado");
-      console.log(`${ROTULO[situacao].padEnd(12)} ${arquivo} -> /blog/${post.slug} (${status}${status === "agendado" && post.agendado_para ? ` para ${new Date(post.agendado_para).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}` : ""})`);
+      console.log(`${ROTULO[situacao].padEnd(12)} ${arquivo} -> ${CAMINHOS[post.idioma].post(post.slug)} (${status}${status === "agendado" && post.agendado_para ? ` para ${new Date(post.agendado_para).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}` : ""})`);
       for (const aviso of avisos) console.log(`${"".padEnd(12)} aviso: ${aviso}`);
     } catch (erro) {
-      const ignorado = erro instanceof Ignorado;
-      total[ignorado ? "ignorado" : "erro"]++;
-      console.log(`${(ignorado ? "ignorado" : "ERRO").padEnd(12)} ${arquivo}: ${erro.message}`);
+      total.erro++;
+      console.log(`${"ERRO".padEnd(12)} ${arquivo}: ${erro.message}`);
     }
   }
 } finally {
   await db.end();
 }
-console.log(`\n${total.novo} novo(s), ${total.atualizado} atualizado(s), ${total.igual} sem mudança, ${total.ignorado} ignorado(s), ${total.erro} com erro.`);
+console.log(`\n${total.novo} novo(s), ${total.atualizado} atualizado(s), ${total.igual} sem mudança, ${total.erro} com erro.`);
 if (total.diferente) console.log(`${total.diferente} já existe(m) com conteúdo diferente e não foram alterados. Para trocar pelo do arquivo: npm run importar atualizar`);
 if (simular) console.log("Foi só uma conferência: nada foi gravado.");
-else if (publicou) console.log("Para os posts aparecerem no site: npm run publicar");
+else if (publicou) console.log("Os posts publicados entram no site sozinhos, em até uns 7 minutos.");
 process.exitCode = total.erro ? 1 : 0;

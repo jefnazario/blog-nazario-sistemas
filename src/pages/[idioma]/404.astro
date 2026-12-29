@@ -1,0 +1,10 @@
+---
+// A Cloudflare usa o 404.html da pasta mais próxima do endereço pedido.
+import NaoEncontrada from "../../components/NaoEncontrada.astro";
+import { PADRAO } from "../../idiomas";
+import { idiomasNoAr } from "../../lib/posts";
+
+export const getStaticPaths = async () =>
+  (await idiomasNoAr()).filter((i) => i !== PADRAO).map((idioma) => ({ params: { idioma }, props: { idioma } }));
+---
+<NaoEncontrada idioma={Astro.props.idioma} />

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CAMINHOS, IDIOMAS, linkDaEmpresa } from "../src/idiomas";
 import { buscar, type ItemDeBusca } from "../src/lib/busca";
 import { renderizar } from "../src/lib/markdown";
 import { LADO, simboloDe, temaDe, TEMAS } from "../src/lib/simbolo";
@@ -7,13 +8,13 @@ import { dataPorExtenso, diaIso, escaparXml, jsonParaScript, minutosDeLeitura } 
 import { SITE } from "../src/site";
 
 describe("busca", () => {
-  const item = (slug: string, titulo: string, resumo = "", tags: string[] = []): ItemDeBusca => ({ slug, titulo, resumo, tags });
+  const item = (url: string, titulo: string, resumo = "", tags: string[] = []): ItemDeBusca => ({ url, titulo, resumo, tags });
   const itens = [
     item("a", "Backup testado", "Fala de programação"),
     item("b", "Introdução à programação", "Primeiros passos", ["Tecnologia"]),
     item("c", "Outro"),
   ];
-  const slugs = (consulta: string) => buscar(itens, consulta).map((i) => i.slug);
+  const slugs = (consulta: string) => buscar(itens, consulta).map((i) => i.url);
 
   it("ignora acentos e caixa, com o título na frente", () => {
     expect(slugs("PROGRAMACAO")).toEqual(["b", "a"]);
@@ -42,11 +43,39 @@ describe("markdown", () => {
   });
 });
 
+describe("idiomas", () => {
+  it("mantém o português na raiz e não repete endereços", () => {
+    expect(CAMINHOS.pt).toMatchObject({ inicio: "/", sobre: "/sobre", busca: "/busca", rss: "/rss.xml" });
+    expect(CAMINHOS.pt.pagina(1)).toBe("/");
+    expect(CAMINHOS.pt.pagina(2)).toBe("/pagina/2");
+    expect(CAMINHOS.en.pagina(1)).toBe("/en");
+    expect(CAMINHOS.en.post("x")).toBe("/en/blog/x");
+    const todos = IDIOMAS.flatMap((i) => Object.values(CAMINHOS[i]).map((c) => (typeof c === "string" ? c : c("7" as never))));
+    expect(new Set(todos).size).toBe(todos.length);
+  });
+  it.each([
+    ["https://www.jnazario.com/about", "https://www.jnazario.com/about?lang=en"],
+    ["https://jnazario.com/x?a=1#b", "https://jnazario.com/x?a=1&lang=en#b"],
+    ["https://www.jnazario.com/about?lang=es", "https://www.jnazario.com/about?lang=es"],
+    ["https://blog.jnazario.com/blog/x", "https://blog.jnazario.com/blog/x"],
+    ["https://jnazario.com.golpe.test/", "https://jnazario.com.golpe.test/"],
+    ["/en/about", "/en/about"],
+  ])("em inglês, leva %s a %s", (de, para) => expect(linkDaEmpresa(de, "en")).toBe(para));
+  it("traduz links e rótulos do texto, menos em português", () => {
+    const md = "[a](https://www.jnazario.com/contact)\n\n| a |\n|---|\n| 1 |";
+    expect(renderizar(md)).toContain('href="https://www.jnazario.com/contact"');
+    expect(renderizar(md, "es")).toContain('href="https://www.jnazario.com/contact?lang=es"');
+    expect(renderizar(md, "es")).toContain('aria-label="Tabla"');
+  });
+});
+
 describe("texto", () => {
   it("usa o dia de São Paulo, e não o de Londres", () => {
     const d = new Date("2026-03-10T01:30:00Z");
     expect(diaIso(d)).toBe("2026-03-09");
     expect(dataPorExtenso(d)).toBe("9 de março de 2026");
+    expect(dataPorExtenso(d, "en")).toBe("March 9, 2026");
+    expect(dataPorExtenso(d, "es")).toBe("9 de marzo de 2026");
   });
   it("arredonda a leitura para pelo menos um minuto", () => {
     expect(minutosDeLeitura("oi")).toBe(1);

@@ -78,10 +78,12 @@ Para usar outra pasta: `npm run importar C:\caminho\da\pasta`.
 | `tags` | Lista de nomes; as novas são criadas |
 | `status` | `rascunho`, `publicado` ou `agendado`. Se faltar, o post novo entra como rascunho e o existente fica como está |
 | `agendado_para` | Obrigatório nos agendados: `2027-01-10T09:00:00-03:00` |
+| `idioma` | `pt`, `en` ou `es`. Se faltar, `pt` |
+| `traducao` | Um código igual nas versões do mesmo texto, para uni-las. Opcional |
 | `autor` | E-mail ou slug de quem está cadastrado. Se faltar, o primeiro administrador |
 | `seo_titulo`, `seo_descricao` | Opcionais; substituem título e resumo no Google |
 
-Também vale o formato da ferramenta de textos: uma ficha com `**Título:**`, `**Slug sugerido:**` e `**Meta description:**` (que vira o resumo), uma linha `---` e o texto. `**Status:**` e `**Agendado para:**` são opcionais. Os outros campos da ficha e as versões para LinkedIn e Instagram não vão para o blog. Arquivos em inglês e espanhol são ignorados.
+Também vale o formato da ferramenta de textos: uma ficha com `**Título:**`, `**Slug sugerido:**` e `**Meta description:**` (que vira o resumo), uma linha `---` e o texto. `**Status:**` e `**Agendado para:**` são opcionais. Os outros campos da ficha e as versões para LinkedIn e Instagram não vão para o blog. O idioma sai da primeira linha (`English version`, `Versión en español`; sem isso, português), e o número (`# Post 002.`) une as três versões. Em inglês, os campos são `**Title:**`, `**Suggested slug:**` e `**Meta description:**`.
 
 - Textos com dois-pontos no cabeçalho precisam de aspas. Os arquivos devem estar em UTF-8.
 - Trocar o slug cria outro post. `atualizar` substitui também o que foi editado no painel, mas a versão anterior fica em `revisoes`.
@@ -90,7 +92,8 @@ Também vale o formato da ferramenta de textos: uma ficha com `**Título:**`, `*
 
 ## Site público
 
-- Nome, frase de abertura, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`. O domínio do painel fica só em `cloudflare.config.ts`.
+- Idiomas: português na raiz, inglês em `/en` e espanhol em `/es`. Um idioma só entra no site quando tem um post publicado; a troca de idioma no topo aparece junto. Endereços e textos fixos ficam em `src/idiomas.ts`; o texto do Sobre, em `src/pages/[...sobre].astro`. Os slugs não se repetem entre idiomas. Links para www.jnazario.com ganham `?lang=en` ou `?lang=es`.
+- Nome, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`. O domínio do painel fica só em `cloudflare.config.ts`.
 - Identidade: a de www.jnazario.com. Cores, fonte (Cabin) e tema claro/escuro ficam em `src/styles/marca.css`, que o painel também usa; o logotipo, em `src/marca/`; os links da empresa no rodapé, em `src/site.ts`. O tema segue o aparelho do leitor.
 - Post sem foto de capa ganha um símbolo no losango do logotipo, gerado a partir do endereço dele (`src/lib/simbolo.ts`). Mudar o endereço muda o símbolo.
 - `public/favicon.png` e `public/cartao.jpg` (imagem de compartilhamento) são os do site da empresa.

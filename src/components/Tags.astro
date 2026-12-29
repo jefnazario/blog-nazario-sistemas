@@ -1,14 +1,17 @@
 ---
+import { CAMINHOS, type Idioma } from "../idiomas";
+
 interface Props {
+  idioma: Idioma;
   tags: { slug: string; nome: string }[];
   rotulo: string;
 }
-const { tags, rotulo } = Astro.props;
+const { idioma, tags, rotulo } = Astro.props;
 ---
 {tags.length > 0 && (
   <nav aria-label={rotulo}>
     <ul class="tags">
-      {tags.map((t) => <li><a href={`/tag/${t.slug}`}>{t.nome}</a></li>)}
+      {tags.map((t) => <li><a href={CAMINHOS[idioma].tag(t.slug)}>{t.nome}</a></li>)}
     </ul>
   </nav>
 )}

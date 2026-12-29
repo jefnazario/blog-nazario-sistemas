@@ -1,4 +1,5 @@
 ---
+import { CAMINHOS } from "../idiomas";
 import type { Post } from "../lib/posts";
 import Capa from "./Capa.astro";
 import Dados from "./Dados.astro";
@@ -15,7 +16,7 @@ const { posts, nivel: Titulo = "h2", autor } = Astro.props;
     <li class="item">
       <Capa post={post} tamanhos="(min-width: 48rem) 10rem, 5.5rem" />
       <div>
-        <Titulo class="item-titulo"><a href={`/blog/${post.id}`}>{post.data.titulo}</a></Titulo>
+        <Titulo class="item-titulo"><a href={CAMINHOS[post.data.idioma].post(post.id)}>{post.data.titulo}</a></Titulo>
         {post.data.resumo && <p class="item-resumo">{post.data.resumo}</p>}
         <Dados post={post} autor={autor} />
       </div>

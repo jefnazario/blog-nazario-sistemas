@@ -1,0 +1,33 @@
+---
+import Tags from "../components/Tags.astro";
+import { CAMINHOS, TEXTOS } from "../idiomas";
+import Base from "../layouts/Base.astro";
+import { agruparPorTag, idiomasNoAr, listarPosts, rota, versoesDe } from "../lib/posts";
+
+export const getStaticPaths = async () =>
+  (await idiomasNoAr()).map((idioma) => ({ params: { busca: rota(CAMINHOS[idioma].busca) }, props: { idioma } }));
+const { idioma } = Astro.props;
+const { busca: caminho, indice } = CAMINHOS[idioma];
+const { busca: t, assuntos } = TEXTOS[idioma];
+const { nenhum, um, varios, erro } = t;
+const tags = agruparPorTag(await listarPosts(idioma));
+---
+<Base idioma={idioma} titulo={t.titulo} descricao={t.descricao} caminho={caminho} versoes={await versoesDe((c) => c.busca)}>
+  <div class="largura cabeca">
+    <h1>{t.titulo}</h1>
+    <form id="busca" class="busca" action={caminho} role="search" data-indice={indice} data-textos={JSON.stringify({ nenhum, um, varios, erro })}>
+      <label for="q">{t.pergunta}</label>
+      <div class="busca-linha">
+        <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" />
+        <button type="submit">{t.titulo}</button>
+      </div>
+    </form>
+  </div>
+  <div class="largura miolo busca-miolo">
+    <noscript><p>{t.semScript}</p></noscript>
+    <Tags idioma={idioma} tags={tags} rotulo={assuntos} />
+    <p id="situacao" class="busca-situacao" role="status"></p>
+    <ul id="resultados" class="lista"></ul>
+  </div>
+</Base>
+<script src="../scripts/busca.ts"></script>

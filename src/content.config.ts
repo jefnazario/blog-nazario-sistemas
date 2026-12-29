@@ -1,5 +1,6 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
+import { IDIOMAS } from "./idiomas";
 import { consultarNoBuild } from "./lib/banco-build";
 import { renderizar } from "./lib/markdown";
 import { minutosDeLeitura } from "./lib/texto";
@@ -12,13 +13,15 @@ const posts = defineCollection({
       store.clear();
       for (const p of linhas) {
         const data = await parseData({ id: p.slug, data: { ...p, minutos: minutosDeLeitura(p.conteudo_md) } });
-        store.set({ id: p.slug, data, rendered: { html: renderizar(p.conteudo_md) } });
+        store.set({ id: p.slug, data, rendered: { html: renderizar(p.conteudo_md, data.idioma) } });
       }
       logger.info(`${linhas.length} posts publicados`);
     },
   },
   schema: z.object({
     slug: z.string(),
+    idioma: z.enum(IDIOMAS),
+    traducao: z.string().nullable(),
     titulo: z.string(),
     resumo: z.string(),
     minutos: z.number(),

@@ -1,6 +1,7 @@
 ---
+import { CAMINHOS, TEXTOS, type Idioma } from "../idiomas";
 import Base from "../layouts/Base.astro";
-import { agruparPorTag, fatiar, listarPosts, totalDePaginas } from "../lib/posts";
+import { agruparPorTag, fatiar, listarPosts, totalDePaginas, versoesDe } from "../lib/posts";
 import { SITE } from "../site";
 import Capa from "./Capa.astro";
 import Dados from "./Dados.astro";
@@ -9,27 +10,32 @@ import Paginacao from "./Paginacao.astro";
 import Tags from "./Tags.astro";
 
 interface Props {
+  idioma: Idioma;
   pagina: number;
 }
-const { pagina } = Astro.props;
-const todos = await listarPosts();
+const { idioma, pagina } = Astro.props;
+const t = TEXTOS[idioma];
+const caminhos = CAMINHOS[idioma];
+const todos = await listarPosts(idioma);
 const posts = fatiar(todos, pagina);
 const primeira = pagina === 1;
 const [destaque] = posts;
-const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.nome, url: SITE.url, inLanguage: "pt-BR" };
+const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.nome, url: new URL(caminhos.inicio, SITE.url).href, inLanguage: t.lang };
 ---
 <Base
-  titulo={primeira ? undefined : `Textos, página ${pagina}`}
-  caminho={primeira ? "/" : `/pagina/${pagina}`}
+  idioma={idioma}
+  titulo={primeira ? undefined : t.paginacao.titulo(pagina)}
+  caminho={caminhos.pagina(pagina)}
+  versoes={primeira ? await versoesDe((c) => c.inicio) : undefined}
   dadosEstruturados={primeira ? dadosEstruturados : undefined}
 >
   {primeira ? (
     <div class="largura abertura">
-      <h1>{SITE.frase[0]} <span>{SITE.frase[1]}</span></h1>
+      <h1>{t.frase[0]} <span>{t.frase[1]}</span></h1>
       {destaque && (
         <article class="destaque escuro">
           <div class="destaque-texto">
-            <h2 class="destaque-titulo"><a href={`/blog/${destaque.id}`}>{destaque.data.titulo}</a></h2>
+            <h2 class="destaque-titulo"><a href={caminhos.post(destaque.id)}>{destaque.data.titulo}</a></h2>
             <p>{destaque.data.resumo}</p>
             <Dados post={destaque} />
           </div>
@@ -38,12 +44,12 @@ const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite"
       )}
     </div>
   ) : (
-    <div class="largura cabeca"><h1>Textos, página {pagina}</h1></div>
+    <div class="largura cabeca"><h1>{t.paginacao.titulo(pagina)}</h1></div>
   )}
   <div class="largura miolo">
-    {todos.length === 0 && <p>O primeiro texto está a caminho.</p>}
-    <Tags tags={agruparPorTag(todos)} rotulo="Assuntos" />
+    {todos.length === 0 && <p>{t.vazio}</p>}
+    <Tags idioma={idioma} tags={agruparPorTag(todos)} rotulo={t.assuntos} />
     <Lista posts={primeira ? posts.slice(1) : posts} />
-    <Paginacao atual={pagina} total={totalDePaginas(todos)} />
+    <Paginacao idioma={idioma} atual={pagina} total={totalDePaginas(todos)} />
   </div>
 </Base>

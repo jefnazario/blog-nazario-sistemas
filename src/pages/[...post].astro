@@ -1,21 +1,31 @@
 ---
 import { render } from "astro:content";
-import Capa from "../../components/Capa.astro";
-import Dados from "../../components/Dados.astro";
-import Lista from "../../components/Lista.astro";
-import Tags from "../../components/Tags.astro";
-import Base from "../../layouts/Base.astro";
-import { listarPosts, relacionados } from "../../lib/posts";
-import { SITE } from "../../site";
+import Capa from "../components/Capa.astro";
+import Dados from "../components/Dados.astro";
+import Lista from "../components/Lista.astro";
+import Tags from "../components/Tags.astro";
+import { CAMINHOS, TEXTOS } from "../idiomas";
+import Base from "../layouts/Base.astro";
+import { listarPosts, relacionados, rota, versoesDoPost } from "../lib/posts";
+import { SITE } from "../site";
 
 export async function getStaticPaths() {
   const posts = await listarPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post, proximos: relacionados(post, posts) } }));
+  return posts.map((post) => ({
+    params: { post: rota(CAMINHOS[post.data.idioma].post(post.id)) },
+    props: {
+      post,
+      proximos: relacionados(post, posts.filter((p) => p.data.idioma === post.data.idioma)),
+      versoes: versoesDoPost(post, posts),
+    },
+  }));
 }
-const { post, proximos } = Astro.props;
+const { post, proximos, versoes } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
-const caminho = `/blog/${post.id}`;
+const t = TEXTOS[d.idioma];
+const caminhos = CAMINHOS[d.idioma];
+const caminho = caminhos.post(post.id);
 const url = new URL(caminho, SITE.url).href;
 const descricao = d.seo_descricao || d.resumo || undefined;
 const maior = Math.max(0, ...(d.capa_larguras ?? []));
@@ -27,14 +37,16 @@ const dadosEstruturados = {
   description: descricao,
   datePublished: d.publicado_em.toISOString(),
   dateModified: d.atualizado_em.toISOString(),
-  inLanguage: "pt-BR",
+  inLanguage: t.lang,
   mainEntityOfPage: url,
   image: imagem,
-  author: { "@type": "Person", name: d.autor_nome, url: new URL(`/autor/${d.autor_slug}`, SITE.url).href },
+  author: { "@type": "Person", name: d.autor_nome, url: new URL(caminhos.autor(d.autor_slug), SITE.url).href },
   publisher: { "@type": "Organization", name: SITE.nome, url: SITE.url },
 };
 ---
 <Base
+  idioma={d.idioma}
+  versoes={versoes}
   titulo={d.seo_titulo || d.titulo}
   descricao={descricao}
   caminho={caminho}
@@ -53,12 +65,12 @@ const dadosEstruturados = {
     </header>
     <div class="largura">
       <div class="texto"><Content /></div>
-      <Tags tags={d.tags} rotulo="Assuntos deste texto" />
+      <Tags idioma={d.idioma} tags={d.tags} rotulo={t.assuntosDoTexto} />
     </div>
   </article>
   {proximos.length > 0 && (
     <section class="largura continue" aria-labelledby="continue">
-      <h2 id="continue">Continue lendo</h2>
+      <h2 id="continue">{t.continue}</h2>
       <Lista posts={proximos} nivel="h3" />
     </section>
   )}

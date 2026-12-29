@@ -1,0 +1,25 @@
+---
+import Lista from "../components/Lista.astro";
+import { CAMINHOS, PADRAO, TEXTOS } from "../idiomas";
+import Base from "../layouts/Base.astro";
+import { idiomasNoAr, listarPosts, rota } from "../lib/posts";
+import { SITE } from "../site";
+
+export async function getStaticPaths() {
+  const paginas = (await idiomasNoAr()).map(async (idioma) => {
+    const posts = await listarPosts(idioma);
+    return [...new Set(posts.map((p) => p.data.autor_slug))].map((slug) => ({
+      params: { autor: rota(CAMINHOS[idioma].autor(slug)) },
+      props: { idioma, posts: posts.filter((p) => p.data.autor_slug === slug) },
+    }));
+  });
+  return (await Promise.all(paginas)).flat();
+}
+const { idioma, posts } = Astro.props;
+const { autor_nome: nome, autor_bio, autor_slug: slug } = posts[0].data;
+const bio = idioma === PADRAO ? autor_bio : ""; // o cadastro só guarda a biografia em português
+---
+<Base idioma={idioma} titulo={nome} descricao={bio || TEXTOS[idioma].doAutor(nome, SITE.nome)} caminho={CAMINHOS[idioma].autor(slug)}>
+  <div class="largura cabeca"><h1>{nome}</h1>{bio && <p>{bio}</p>}</div>
+  <div class="largura miolo"><Lista posts={posts} autor={false} /></div>
+</Base>

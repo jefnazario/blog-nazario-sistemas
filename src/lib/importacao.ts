@@ -1,6 +1,7 @@
 import type pg from "pg";
 import { parse } from "yaml";
 import { z } from "zod";
+import { IDIOMAS, PADRAO, TEXTOS, type Idioma } from "../idiomas.ts";
 import { SITE } from "../site.ts";
 import { paraSlug } from "./texto.ts";
 
@@ -12,6 +13,8 @@ const Post = z.object({
   tags: z
     .preprocess((v) => (typeof v === "string" ? v.split(",") : v), z.array(texto(50).refine(paraSlug, "tem uma tag sem letras nem números"), "deve ser uma lista"))
     .default([]),
+  idioma: z.enum(IDIOMAS, `deve ser ${IDIOMAS.join(", ")}`).default(PADRAO),
+  traducao: texto(100).min(1).optional(),
   autor: texto(200).optional(),
   status: z.enum(["rascunho", "publicado", "agendado"], "deve ser rascunho, publicado ou agendado").optional(),
   agendado_para: z.iso.datetime({ offset: true, error: "use o formato 2027-01-10T09:00:00-03:00" }).optional(),
@@ -21,22 +24,23 @@ const Post = z.object({
 }).refine((p) => p.status !== "agendado" || p.agendado_para, { path: ["agendado_para"], error: "é obrigatório quando o status é agendado" });
 export type PostImportado = z.infer<typeof Post>;
 
-/** Arquivo que está certo, mas não é para o blog. */
-export class Ignorado extends Error {}
-
 // Rótulos da ficha que abre os arquivos da ferramenta de textos: **Título:** …
 const ROTULOS: Record<string, string> = {
-  "título": "titulo", "slug sugerido": "slug", "meta description": "resumo", tags: "tags", status: "status", "agendado para": "agendado_para",
+  "título": "titulo", title: "titulo", "slug sugerido": "slug", "suggested slug": "slug", "meta description": "resumo",
+  tags: "tags", status: "status", "agendado para": "agendado_para",
 };
-const OUTRO_IDIOMA = [[/english version|^\*\*title:\*\*/im, "inglês"], [/versión en español/i, "espanhol"]] as const;
+const idiomaDaFicha = (ficha: string): Idioma =>
+  /english version|^\*\*title:\*\*/im.test(ficha) ? "en" : /versión en español/i.test(ficha) ? "es" : "pt";
 
 /** Separa a ficha do texto e descarta as versões para redes sociais. Devolve undefined se o arquivo não tem ficha. */
 function separarFicha(tudo: string, agora?: Date): { campos: Record<string, unknown>; corpo: string } | undefined {
   const partes = /^([\s\S]*?)\n---[ \t]*\n([\s\S]*)$/.exec(tudo);
   if (!partes || !/^\*\*(título|title):\*\* /im.test(partes[1]!)) return undefined;
   const [, ficha, resto] = partes as unknown as [string, string, string];
-  for (const [marca, idioma] of OUTRO_IDIOMA) if (marca.test(ficha)) throw new Ignorado(`texto em ${idioma}; o blog só tem português`);
-  const campos: Record<string, unknown> = {};
+  const campos: Record<string, unknown> = { idioma: idiomaDaFicha(ficha) };
+  // "# Post 002." é igual nas três versões e une as traduções.
+  const numero = /^#[^\n]*?\bpost +(\d+)\b/i.exec(ficha);
+  if (numero) campos.traducao = numero[1];
   for (const [, rotulo, valor] of ficha.matchAll(/^\*\*([^*\n]+):\*\*[ \t]*(.+)$/gm)) {
     const campo = ROTULOS[rotulo!.toLowerCase()];
     if (campo) campos[campo] = valor!.trim();
@@ -125,7 +129,7 @@ async function gravar(db: pg.Client, post: PostImportado, atualizar: boolean): P
 
   const { rows: [atual] } = await db.query(
     `SELECT id, titulo, resumo, conteudo_md, seo_titulo, seo_descricao, status, agendado_para,
-            ARRAY(SELECT t.slug FROM post_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.post_id = p.id) AS tags
+            idioma, traducao, ARRAY(SELECT t.slug FROM post_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.post_id = p.id) AS tags
        FROM posts p WHERE slug = $1 FOR UPDATE`,
     [post.slug],
   );
@@ -135,6 +139,16 @@ async function gravar(db: pg.Client, post: PostImportado, atualizar: boolean): P
     [post.autor ?? null],
   );
   if (!autor) throw new Error(post.autor ? `autor: ${post.autor} não está cadastrado` : "nenhum administrador cadastrado");
+
+  if (atual && atual.idioma !== post.idioma) throw new Error(`slug: ${post.slug} já é de um post em ${TEXTOS[atual.idioma as Idioma].nome}`);
+  if (post.traducao) {
+    const { rows: [outro] } = await db.query("SELECT slug FROM posts WHERE traducao = $1 AND idioma = $2 AND slug <> $3", [
+      post.traducao, post.idioma, post.slug,
+    ]);
+    if (outro) throw new Error(`o texto ${post.traducao} em ${TEXTOS[post.idioma].nome} já é o post ${outro.slug}; use outro número ou o mesmo slug`);
+    // Só o vínculo: não muda o texto nem conta como atualização.
+    if (atual) await db.query("UPDATE posts SET traducao = $2 WHERE id = $1 AND traducao IS DISTINCT FROM $2", [atual.id, post.traducao]);
+  }
 
   const agendado: Date | null = post.status === "agendado" ? new Date(post.agendado_para!) : post.status ? null : (atual?.agendado_para ?? null);
   let id: string;
@@ -159,9 +173,9 @@ async function gravar(db: pg.Client, post: PostImportado, atualizar: boolean): P
     );
   } else {
     const { rows } = await db.query(
-      `INSERT INTO posts (slug, titulo, resumo, conteudo_md, seo_titulo, seo_descricao, status, agendado_para, publicado_em, autor_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $7 = 'publicado' THEN now() END, $9) RETURNING id`,
-      [post.slug, ...valores, status, agendado, autor.id],
+      `INSERT INTO posts (slug, titulo, resumo, conteudo_md, seo_titulo, seo_descricao, status, agendado_para, publicado_em, autor_id, idioma, traducao)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $7 = 'publicado' THEN now() END, $9, $10, $11) RETURNING id`,
+      [post.slug, ...valores, status, agendado, autor.id, post.idioma, post.traducao ?? null],
     );
     id = rows[0].id;
   }

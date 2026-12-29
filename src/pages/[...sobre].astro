@@ -1,0 +1,64 @@
+---
+import { CAMINHOS, type Idioma } from "../idiomas";
+import Base from "../layouts/Base.astro";
+import { idiomasNoAr, rota, versoesDe } from "../lib/posts";
+import { SITE } from "../site";
+
+export const getStaticPaths = async () =>
+  (await idiomasNoAr()).map((idioma) => ({ params: { sobre: rota(CAMINHOS[idioma].sobre) }, props: { idioma } }));
+const { idioma } = Astro.props;
+const { sobre, inicio, rss } = CAMINHOS[idioma];
+const CABECA: Record<Idioma, { menu: string; titulo: string; descricao: string }> = {
+  pt: { menu: "Sobre", titulo: "Sobre o blog", descricao: `O que é o blog da ${SITE.nome} e como acompanhar.` },
+  en: { menu: "About", titulo: "About the blog", descricao: `What the ${SITE.nome} blog is and how to follow it.` },
+  es: { menu: "Sobre", titulo: "Sobre el blog", descricao: `Qué es el blog de ${SITE.nome} y cómo seguirlo.` },
+};
+const { menu, titulo, descricao } = CABECA[idioma];
+---
+<Base idioma={idioma} titulo={menu} descricao={descricao} caminho={sobre} versoes={await versoesDe((c) => c.sobre)}>
+  <div class="largura cabeca"><h1>{titulo}</h1></div>
+  <div class="largura miolo">
+    {idioma === "pt" && (
+      <div class="texto">
+        <p>
+          Este é o blog da {SITE.nome}. Aqui escrevemos sobre software e tecnologia do ponto de vista de quem precisa
+          fazer um negócio funcionar.
+        </p>
+        <p>Você não precisa ter formação técnica. Quando um termo da área for necessário, ele vem explicado.</p>
+        <h2>Como acompanhar</h2>
+        <p>
+          Os textos novos aparecem na <a href={inicio}>página inicial</a>. Se você usa um leitor de notícias, assine o
+          <a href={rss}>RSS do blog</a>.
+        </p>
+      </div>
+    )}
+    {idioma === "en" && (
+      <div class="texto">
+        <p>
+          This is the {SITE.nome} blog. We write about software and technology from the point of view of people who need
+          to keep a business running.
+        </p>
+        <p>You do not need a technical background. When a technical term is necessary, we explain it.</p>
+        <h2>How to follow</h2>
+        <p>
+          New articles appear on the <a href={inicio}>home page</a>. If you use a news reader, subscribe to the
+          <a href={rss}>blog's RSS feed</a>.
+        </p>
+      </div>
+    )}
+    {idioma === "es" && (
+      <div class="texto">
+        <p>
+          Este es el blog de {SITE.nome}. Aquí escribimos sobre software y tecnología desde el punto de vista de quien
+          necesita que un negocio funcione.
+        </p>
+        <p>No necesitas formación técnica. Cuando un término del área es necesario, lo explicamos.</p>
+        <h2>Cómo seguirnos</h2>
+        <p>
+          Los artículos nuevos aparecen en la <a href={inicio}>página de inicio</a>. Si usas un lector de noticias,
+          suscríbete al <a href={rss}>RSS del blog</a>.
+        </p>
+      </div>
+    )}
+  </div>
+</Base>

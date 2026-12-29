@@ -1,15 +1,19 @@
 ---
+import { CAMINHOS, TEXTOS, type Idioma } from "../idiomas";
+
 interface Props {
+  idioma: Idioma;
   atual: number;
   total: number;
 }
-const { atual, total } = Astro.props;
-const endereco = (n: number) => (n === 1 ? "/" : `/pagina/${n}`);
+const { idioma, atual, total } = Astro.props;
+const endereco = CAMINHOS[idioma].pagina;
+const t = TEXTOS[idioma].paginacao;
 ---
 {total > 1 && (
-  <nav class="paginacao" aria-label="Páginas">
-    {atual > 1 ? <a rel="prev" href={endereco(atual - 1)}>Mais recentes</a> : <span></span>}
-    <span>Página {atual} de {total}</span>
-    {atual < total ? <a rel="next" href={endereco(atual + 1)}>Mais antigos</a> : <span></span>}
+  <nav class="paginacao" aria-label={t.rotulo}>
+    {atual > 1 ? <a rel="prev" href={endereco(atual - 1)}>{t.anterior}</a> : <span></span>}
+    <span>{t.posicao(atual, total)}</span>
+    {atual < total ? <a rel="next" href={endereco(atual + 1)}>{t.proxima}</a> : <span></span>}
   </nav>
 )}

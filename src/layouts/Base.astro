@@ -7,10 +7,15 @@ import logoEscuro from "../marca/logo-escuro.webp?url";
 import simbolo from "../marca/simbolo.webp?url";
 import "../styles/marca.css";
 import "../styles/site.css";
+import { CAMINHOS, IDIOMAS, linkDaEmpresa, PADRAO, TEXTOS, type Idioma } from "../idiomas";
+import { idiomasNoAr, type Versoes } from "../lib/posts";
 import { jsonParaScript } from "../lib/texto";
 import { EMPRESA, SITE } from "../site";
 
 interface Props {
+  idioma: Idioma;
+  /** A mesma página nos outros idiomas. Sem isto, a troca de idioma leva à página inicial. */
+  versoes?: Versoes;
   /** Sem título, a página usa o nome do site. */
   titulo?: string;
   descricao?: string;
@@ -20,34 +25,47 @@ interface Props {
   artigo?: { publicado: Date; atualizado: Date };
   dadosEstruturados?: Record<string, unknown>;
 }
-const { titulo, descricao = SITE.descricao, caminho, imagem, artigo, dadosEstruturados } = Astro.props;
+const { idioma, versoes = {}, titulo, descricao, caminho, imagem, artigo, dadosEstruturados } = Astro.props;
+const t = TEXTOS[idioma];
+const caminhos = CAMINHOS[idioma];
+const resumo = descricao ?? t.frase.join(" ");
+const noAr = await idiomasNoAr();
+const alternativas = IDIOMAS.filter((i) => versoes[i]).map((i) => ({ lang: TEXTOS[i].lang, href: new URL(versoes[i]!, SITE.url).href }));
+if (versoes[PADRAO]) alternativas.push({ lang: "x-default", href: new URL(versoes[PADRAO], SITE.url).href });
 const completo = titulo ? `${titulo} | ${SITE.nome}` : SITE.nome;
 const canonico = caminho && new URL(caminho, SITE.url).href;
 const cartao = imagem ?? new URL("/cartao.jpg", SITE.url).href;
 const menu = [
-  { href: "/", texto: "Textos" },
-  { href: "/sobre", texto: "Sobre" },
-  { href: "/busca", texto: "Buscar" },
+  { href: caminhos.inicio, texto: t.menu.textos },
+  { href: caminhos.sobre, texto: t.menu.sobre },
+  { href: caminhos.busca, texto: t.menu.busca },
+];
+const empresa = [
+  { href: linkDaEmpresa(EMPRESA.site, idioma), texto: t.rodape.site },
+  { href: linkDaEmpresa(EMPRESA.contato, idioma), texto: t.rodape.contato },
+  { href: EMPRESA.instagram, texto: "Instagram" },
+  { href: EMPRESA.linkedin, texto: "LinkedIn" },
 ];
 ---
 <!doctype html>
-<html lang="pt-BR">
+<html lang={t.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{completo}</title>
-    <meta name="description" content={descricao} />
+    <meta name="description" content={resumo} />
     {canonico ? <link rel="canonical" href={canonico} /> : <meta name="robots" content="noindex" />}
+    {Object.keys(versoes).length > 1 && alternativas.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.nome} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.nome} href={caminhos.rss} />
     <link rel="preload" as="font" type="font/woff2" href={fonte} crossorigin />
     <meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#020c08" media="(prefers-color-scheme: dark)" />
     <meta property="og:site_name" content={SITE.nome} />
-    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale" content={t.og} />
     <meta property="og:type" content={artigo ? "article" : "website"} />
     <meta property="og:title" content={titulo ?? SITE.nome} />
-    <meta property="og:description" content={descricao} />
+    <meta property="og:description" content={resumo} />
     <meta property="og:image" content={cartao} />
     {canonico && <meta property="og:url" content={canonico} />}
     <meta name="twitter:card" content="summary_large_image" />
@@ -56,21 +74,36 @@ const menu = [
     {dadosEstruturados && <script is:inline type="application/ld+json" set:html={jsonParaScript(dadosEstruturados)} />}
   </head>
   <body>
-    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+    <a class="pular" href="#conteudo">{t.pular}</a>
     <header class="topo">
       <div class="topo-linha">
-        <a class="marca" href="/">
+        <a class="marca" href={caminhos.inicio}>
           <picture>
             <source media="(max-width: 29.99rem)" srcset={simbolo} width="144" height="144" />
             <source media="(prefers-color-scheme: dark)" srcset={logoClaro} />
             <img src={logoEscuro} alt={SITE.nome} width="600" height="144" />
           </picture>
         </a>
-        <nav aria-label="Principal">
-          <ul class="menu">
-            {menu.map((m) => <li><a href={m.href} aria-current={m.href === caminho ? "page" : undefined}>{m.texto}</a></li>)}
-          </ul>
-        </nav>
+        <div class="topo-acoes">
+          <nav aria-label={t.navegacao}>
+            <ul class="menu">
+              {menu.map((m) => <li><a href={m.href} aria-current={m.href === caminho ? "page" : undefined}>{m.texto}</a></li>)}
+            </ul>
+          </nav>
+          {noAr.length > 1 && (
+            <details class="idiomas">
+              <summary aria-label={`${t.idioma}: ${t.nome}`}>
+                {idioma.toUpperCase()}
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+              </summary>
+              <ul>
+                {noAr.map((i) => (
+                  <li><a href={versoes[i] ?? CAMINHOS[i].inicio} lang={TEXTOS[i].lang} hreflang={TEXTOS[i].lang} aria-current={i === idioma ? "true" : undefined}>{TEXTOS[i].nome}</a></li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
       </div>
     </header>
     <main id="conteudo" tabindex="-1"><slot /></main>
@@ -79,22 +112,22 @@ const menu = [
         <div class="rodape-grade">
           <div class="rodape-marca">
             <img src={logoClaro} alt={SITE.nome} width="600" height="144" loading="lazy" />
-            <p>Soluções digitais que transformam o seu negócio.</p>
+            <p>{t.rodape.frase}</p>
           </div>
           <div>
             <h2>Blog</h2>
             <ul>
               {menu.map((m) => <li><a href={m.href}>{m.texto}</a></li>)}
-              <li><a href="/rss.xml">RSS</a></li>
+              <li><a href={caminhos.rss}>RSS</a></li>
             </ul>
           </div>
           <div>
-            <h2>Empresa</h2>
-            <ul>{EMPRESA.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}</ul>
+            <h2>{t.rodape.empresa}</h2>
+            <ul>{empresa.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}</ul>
           </div>
         </div>
-        <p class="assinatura">Tecnologia é ferramenta. <span>Pessoas são a solução.</span></p>
-        <p class="direitos">© {SITE.nome}. Todos os direitos reservados.</p>
+        <p class="assinatura">{t.rodape.assinatura[0]} <span>{t.rodape.assinatura[1]}</span></p>
+        <p class="direitos">© {SITE.nome}. {t.rodape.direitos}</p>
       </div>
     </footer>
   </body>

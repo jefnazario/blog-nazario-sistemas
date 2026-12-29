@@ -1,0 +1,16 @@
+---
+import Inicio from "../components/Inicio.astro";
+import { CAMINHOS } from "../idiomas";
+import { idiomasNoAr, listarPosts, rota, totalDePaginas } from "../lib/posts";
+
+export async function getStaticPaths() {
+  const paginas = (await idiomasNoAr()).map(async (idioma) =>
+    Array.from({ length: totalDePaginas(await listarPosts(idioma)) }, (_, i) => ({
+      params: { inicio: rota(CAMINHOS[idioma].pagina(i + 1)) },
+      props: { idioma, pagina: i + 1 },
+    })),
+  );
+  return (await Promise.all(paginas)).flat();
+}
+---
+<Inicio {...Astro.props} />

@@ -1,6 +1,6 @@
 /** Usado no navegador: não importe nada pesado aqui. */
 export interface ItemDeBusca {
-  slug: string;
+  url: string;
   titulo: string;
   resumo: string;
   tags: string[];
