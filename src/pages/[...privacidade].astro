@@ -1,0 +1,31 @@
+---
+import { CAMINHOS, type Idioma } from "../idiomas";
+import Base from "../layouts/Base.astro";
+import { renderizar } from "../lib/markdown";
+import { idiomasNoAr, rota, versoesDe } from "../lib/posts";
+import { dataPorExtenso, diaIso } from "../lib/texto";
+import en from "../privacidade/en.md?raw";
+import es from "../privacidade/es.md?raw";
+import pt from "../privacidade/pt.md?raw";
+import { SITE } from "../site";
+
+/** Mude ao alterar os textos de src/privacidade. */
+const ATUALIZADA = new Date("2026-12-29T12:00:00-03:00");
+
+export const getStaticPaths = async () =>
+  (await idiomasNoAr()).map((idioma) => ({ params: { privacidade: rota(CAMINHOS[idioma].privacidade) }, props: { idioma } }));
+const { idioma } = Astro.props;
+const PAGINA: Record<Idioma, { titulo: string; descricao: string; data: string; texto: string }> = {
+  pt: { titulo: "Política de privacidade", descricao: `Quais dados o blog da ${SITE.nome} trata, para quê, e como fazer pedidos sobre os seus.`, data: "Atualizada em", texto: pt },
+  en: { titulo: "Privacy policy", descricao: `What data the ${SITE.nome} blog handles, why, and how to make requests about yours.`, data: "Updated on", texto: en },
+  es: { titulo: "Política de privacidad", descricao: `Qué datos trata el blog de ${SITE.nome}, para qué, y cómo hacer solicitudes sobre los tuyos.`, data: "Actualizada el", texto: es },
+};
+const { titulo, descricao, data, texto } = PAGINA[idioma];
+---
+<Base idioma={idioma} titulo={titulo} descricao={descricao} caminho={CAMINHOS[idioma].privacidade} versoes={await versoesDe((c) => c.privacidade)}>
+  <div class="largura cabeca">
+    <h1>{titulo}</h1>
+    <p>{data} <time datetime={diaIso(ATUALIZADA)}>{dataPorExtenso(ATUALIZADA, idioma)}</time></p>
+  </div>
+  <div class="largura miolo"><div class="texto" set:html={renderizar(texto, idioma)} /></div>
+</Base>

@@ -11,6 +11,7 @@ export const GET = async () => {
     const posts = await listarPosts(idioma);
     return [
       url(c.sobre),
+      url(c.privacidade),
       ...Array.from({ length: totalDePaginas(posts) }, (_, i) => url(c.pagina(i + 1))),
       ...posts.map((p) => url(c.post(p.id), p.data.atualizado_em)),
       ...agruparPorTag(posts).map((t) => url(c.tag(t.slug))),

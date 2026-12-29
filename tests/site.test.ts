@@ -45,7 +45,7 @@ describe("markdown", () => {
 
 describe("idiomas", () => {
   it("mantém o português na raiz e não repete endereços", () => {
-    expect(CAMINHOS.pt).toMatchObject({ inicio: "/", sobre: "/sobre", busca: "/busca", rss: "/rss.xml" });
+    expect(CAMINHOS.pt).toMatchObject({ inicio: "/", sobre: "/sobre", busca: "/busca", privacidade: "/privacidade", rss: "/rss.xml" });
     expect(CAMINHOS.pt.pagina(1)).toBe("/");
     expect(CAMINHOS.pt.pagina(2)).toBe("/pagina/2");
     expect(CAMINHOS.en.pagina(1)).toBe("/en");
@@ -67,6 +67,15 @@ describe("idiomas", () => {
     expect(renderizar(md, "es")).toContain('href="https://www.jnazario.com/contact?lang=es"');
     expect(renderizar(md, "es")).toContain('aria-label="Tabla"');
   });
+});
+
+it("a política de privacidade tem as mesmas partes nos três idiomas", () => {
+  const partes = (i: string) => {
+    const html = renderizar(readFileSync(`src/privacidade/${i}.md`, "utf8"));
+    return (html.match(/<(h2|p|li|strong|a)\b/g) ?? []).join("");
+  };
+  expect(partes("en")).toBe(partes("pt"));
+  expect(partes("es")).toBe(partes("pt"));
 });
 
 describe("texto", () => {

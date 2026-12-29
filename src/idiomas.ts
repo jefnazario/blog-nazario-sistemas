@@ -3,7 +3,7 @@ export const IDIOMAS = ["pt", "en", "es"] as const;
 export type Idioma = (typeof IDIOMAS)[number];
 export const PADRAO: Idioma = "pt";
 
-const montar = (raiz: string, [pagina, autor, sobre, busca]: [string, string, string, string]) => ({
+const montar = (raiz: string, [pagina, autor, sobre, busca, privacidade]: [string, string, string, string, string]) => ({
   inicio: raiz || "/",
   pagina: (n: number) => (n === 1 ? raiz || "/" : `${raiz}/${pagina}/${n}`),
   post: (slug: string) => `${raiz}/blog/${slug}`,
@@ -11,14 +11,15 @@ const montar = (raiz: string, [pagina, autor, sobre, busca]: [string, string, st
   autor: (slug: string) => `${raiz}/${autor}/${slug}`,
   sobre: `${raiz}/${sobre}`,
   busca: `${raiz}/${busca}`,
+  privacidade: `${raiz}/${privacidade}`,
   indice: `${raiz}/busca.json`,
   rss: `${raiz}/rss.xml`,
 });
 /** Única fonte dos endereços: as páginas são geradas a partir daqui. */
 export const CAMINHOS = {
-  pt: montar("", ["pagina", "autor", "sobre", "busca"]),
-  en: montar("/en", ["page", "author", "about", "search"]),
-  es: montar("/es", ["pagina", "autor", "sobre", "buscar"]),
+  pt: montar("", ["pagina", "autor", "sobre", "busca", "privacidade"]),
+  en: montar("/en", ["page", "author", "about", "search", "privacy"]),
+  es: montar("/es", ["pagina", "autor", "sobre", "buscar", "privacidad"]),
 } satisfies Record<Idioma, unknown>;
 
 /** Leva o leitor à versão do site da empresa no idioma dele. Outros endereços ficam como estão. */
@@ -39,7 +40,7 @@ interface Textos {
   navegacao: string;
   idioma: string;
   menu: { textos: string; sobre: string; busca: string };
-  rodape: { frase: string; empresa: string; site: string; contato: string; assinatura: [string, string]; direitos: string };
+  rodape: { frase: string; privacidade: string; empresa: string; site: string; contato: string; assinatura: [string, string]; direitos: string };
   assuntos: string;
   assuntosDoTexto: string;
   leitura: (minutos: number) => string;
@@ -67,6 +68,7 @@ export const TEXTOS: Record<Idioma, Textos> = {
     menu: { textos: "Textos", sobre: "Sobre", busca: "Buscar" },
     rodape: {
       frase: "Soluções digitais que transformam o seu negócio.",
+      privacidade: "Privacidade",
       empresa: "Empresa",
       site: "Site da empresa",
       contato: "Contato",
@@ -119,6 +121,7 @@ export const TEXTOS: Record<Idioma, Textos> = {
     menu: { textos: "Articles", sobre: "About", busca: "Search" },
     rodape: {
       frase: "Digital solutions that transform your business.",
+      privacidade: "Privacy",
       empresa: "Company",
       site: "Company website",
       contato: "Contact",
@@ -171,6 +174,7 @@ export const TEXTOS: Record<Idioma, Textos> = {
     menu: { textos: "Artículos", sobre: "Sobre", busca: "Buscar" },
     rodape: {
       frase: "Soluciones digitales que transforman tu negocio.",
+      privacidade: "Privacidad",
       empresa: "Empresa",
       site: "Sitio de la empresa",
       contato: "Contacto",
