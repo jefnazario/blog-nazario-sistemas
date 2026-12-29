@@ -30,7 +30,14 @@ it("agrupa por rota e conta cada chamada uma vez", () => {
 describe("decidir", () => {
   it.each([[6, "ok", "GRATUITO"], [7, "ok", "AJUSTAR"], [9, "ok", "AJUSTAR"], [10, "ok", "PAGO"], [3, "exceededCpu", "PAGO"]])(
     "p99 de %i ms, %s: %s", (cpu, resultado, esperado) => {
-      expect(decidir(resumirCpu([registro(cpu, "/admin", resultado)]))).toMatch(new RegExp(`^${esperado}`));
+      expect(decidir(resumirCpu(Array.from({ length: 100 }, () => registro(cpu, "/admin", resultado))))).toMatch(new RegExp(`^${esperado}`));
     });
+  it("não decide com poucas chamadas", () => expect(decidir(resumirCpu([registro(23), registro(6)]))).toMatch(/^POUCOS DADOS/));
   it("não decide sem dados", () => expect(decidir(resumirCpu({ result: [] }))).toMatch(/^Nenhuma/));
+});
+
+it("ignora /admin no domínio do blog, que responde 404", () => {
+  const visita = registro(9);
+  Object.assign(visita.$workers.event, { response: { status: 404 } });
+  expect(resumirCpu([visita, registro(3)])).toMatchObject([{ rota: "GET /admin", chamadas: 1, maximo: 3 }]);
 });

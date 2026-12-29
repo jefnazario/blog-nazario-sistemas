@@ -14,7 +14,7 @@ Requer Node 24. Na primeira vez, copie `.env.example` para `.env` e `.dev.vars.e
 |---|---|
 | `npm test` | Testes, com um PostgreSQL próprio na porta 5545 |
 | `npm run check` | Tipos |
-| `npm run build` | Gera o site; precisa do banco no ar |
+| `npm run build` | Gera o site com o banco local, que precisa estar no ar. Não publique este resultado |
 | `npm run conferir` | Percorre o site gerado: links, títulos, canônicos, CSP e sitemap |
 | `npm run migrar` | Aplica `migrations/` no banco indicado em `.env.migracao` |
 
@@ -26,13 +26,16 @@ Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
 
 | Comando | O que faz |
 |---|---|
+| `npm run conferir:aiven` | Confere `.env.aiven` e o banco, sem mostrar senhas |
 | `npm run migrar:aiven` | Aplica `migrations/` no Aiven |
 | `npm run usuario email "Nome" papel` | Cadastra quem entra no painel, ou muda o papel |
-| `npm run build:staging` e `npm run deploy:staging` | Gera e publica o ambiente de testes |
+| `npm run publicar` | Gera o site com os posts do Aiven, confere e publica em produção |
 | `npm run medicao:criar`, `npm run cpu 24` e `npm run medicao:limpar` | Medição de CPU da etapa 2; temporários |
 
-`cloudflare.config.ts` ainda tem IDs, time e AUDs provisórios. Não faça deploy antes de trocá-los.
-O painel só responde no domínio `painel` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
+Só existe o ambiente de produção: https://blog.jnazario.com e https://painel.jnazario.com/admin.
+Até o build automático (etapa 5 do plano), publicar um post no painel só aparece no site depois de `npm run publicar`.
+O `DEPLOY_HOOK_URL` fica em `.env.segredos`, ainda com um valor provisório.
+O painel só responde no domínio `PAINEL` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
 
 O aviso `Failed to run dependency scan` ao iniciar o `npm run dev` é inofensivo.

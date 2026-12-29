@@ -13,12 +13,13 @@
     "check": "astro check",
     "test": "vitest run",
     "conferir": "node scripts/conferir-site.mjs",
+    "conferir:aiven": "node --env-file=.env.aiven scripts/conferir-aiven.mjs",
     "migrar:aiven": "node --env-file=.env.aiven scripts/migrar.mjs",
     "usuario": "node --env-file=.env.aiven scripts/usuario.mjs",
     "medicao:criar": "node --env-file=.env.aiven scripts/medicao.mjs criar",
     "medicao:limpar": "node --env-file=.env.aiven scripts/medicao.mjs limpar",
-    "build:staging": "node --env-file=.env.aiven node_modules/cf/bin/cf build --mode staging",
-    "deploy:staging": "cf deploy --prebuilt --secrets-file .env.segredos",
+    "build:aiven": "node --env-file=.env.aiven node_modules/cf/bin/cf build",
+    "publicar": "npm run build:aiven && npm run conferir && cf deploy --prebuilt --secrets-file .env.segredos",
     "cpu": "node scripts/cpu.mjs"
   },
   "dependencies": {

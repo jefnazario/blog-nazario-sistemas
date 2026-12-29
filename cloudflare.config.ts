@@ -1,19 +1,15 @@
 import { bindings, defineConfig, triggers } from "cf/config";
 
-// Valores provisórios: os IDs, o time e os AUDs reais entram na etapa 2 do plano.
-const ambientes = {
-  production: { worker: "blog", hyperdrive: "0123456789abcdef0123456789abcdef", dominio: "blog.jnazario.com", painel: "painel.jnazario.com", aud: "aud-teste" },
-  staging: { worker: "blog-staging", hyperdrive: "1123456789abcdef0123456789abcdef", dominio: "blog-staging.jnazario.com", painel: "painel-staging.jnazario.com", aud: "aud-staging-a-definir" },
-};
+const DOMINIO = "blog.jnazario.com"; // igual a "url" em src/site.ts
+const PAINEL = "painel.jnazario.com"; // coberto inteiro pelo Access
 
-export default defineConfig(({ mode }) => {
-  const a = mode === "staging" ? ambientes.staging : ambientes.production;
+export default defineConfig(() => {
   return {
     worker: {
-      name: a.worker,
+      name: "jnazario-blog",
       entrypoint: "./src/worker.ts",
       compatibilityDate: "2026-12-17",
-      domains: [a.dominio, a.painel], // o painel fica em outra origem, longe de scripts de terceiros nos posts
+      domains: [DOMINIO, PAINEL], // o painel fica em outra origem, longe de scripts de terceiros nos posts
       workersDev: false, // o Access protege só o domínio do painel
       previewUrls: false,
       assets: {
@@ -21,11 +17,11 @@ export default defineConfig(({ mode }) => {
         runWorkerFirst: ["/admin", "/admin/*"], // sem isto, o navegador recebe 404 no painel
       },
       env: {
-        BANCO: bindings.hyperdrive({ id: a.hyperdrive }),
+        BANCO: bindings.hyperdrive({ id: "fe2acc8d3b9d426b8658f6ac963c66eb" }),
         DEPLOY_HOOK_URL: bindings.secret(),
-        PAINEL_HOST: bindings.text(a.painel),
-        ACCESS_TEAM_DOMAIN: bindings.text("http://127.0.0.1:4599"),
-        ACCESS_AUD: bindings.text(a.aud),
+        PAINEL_HOST: bindings.text(PAINEL),
+        ACCESS_TEAM_DOMAIN: bindings.text("https://siaonline.cloudflareaccess.com"),
+        ACCESS_AUD: bindings.text("aab1a1f0d1f93b4d857dfda437b046479f00b229c9e11901c36e3c44c0970068"),
       },
       triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
       observability: { enabled: true },

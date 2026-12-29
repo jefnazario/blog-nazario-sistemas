@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { decidir, resumirCpu } from "../src/lib/medicao.ts";
 
-const [horas = "1", worker = "blog-staging"] = process.argv.slice(2);
+const [horas = "1", worker = "jnazario-blog"] = process.argv.slice(2);
 const agora = Date.now();
 const consulta = {
   queryId: "medicao-cpu",
