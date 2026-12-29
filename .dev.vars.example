@@ -1,0 +1,2 @@
+# Copie para .dev.vars. Localmente, nada escuta aqui: o painel mostra que o build nao foi disparado.
+DEPLOY_HOOK_URL=http://127.0.0.1:4600/hook

@@ -1,0 +1,15 @@
+const FUSO = "America/Sao_Paulo";
+const extenso = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: FUSO });
+const iso = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: FUSO });
+
+export const dataPorExtenso = (d: Date) => extenso.format(d);
+export const diaIso = (d: Date) => iso.format(d);
+
+/** Minutos de leitura, a 200 palavras por minuto. */
+export const minutosDeLeitura = (md: string) => Math.max(1, Math.round(md.split(/\s+/).length / 200));
+
+export const escaparXml = (texto: string) =>
+  texto.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+
+/** JSON seguro dentro de <script>: impede que um título feche a tag. */
+export const jsonParaScript = (dados: unknown) => JSON.stringify(dados).replace(/</g, "\\u003c");

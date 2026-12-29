@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import { agruparPorTag, fatiar, listarPosts, totalDePaginas } from "../lib/posts";
+import { SITE } from "../site";
+import Capa from "./Capa.astro";
+import Dados from "./Dados.astro";
+import Lista from "./Lista.astro";
+import Paginacao from "./Paginacao.astro";
+import Tags from "./Tags.astro";
+
+interface Props {
+  pagina: number;
+}
+const { pagina } = Astro.props;
+const todos = await listarPosts();
+const posts = fatiar(todos, pagina);
+const primeira = pagina === 1;
+const [destaque] = posts;
+const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.nome, url: SITE.url, inLanguage: "pt-BR" };
+---
+<Base
+  titulo={primeira ? undefined : `Textos, página ${pagina}`}
+  caminho={primeira ? "/" : `/pagina/${pagina}`}
+  dadosEstruturados={primeira ? dadosEstruturados : undefined}
+>
+  {primeira ? (
+    <section class="abertura">
+      <div class="largura abertura-grade">
+        <div class="abertura-texto">
+          <h1 class="abertura-frase">{SITE.descricao}</h1>
+          {destaque && (
+            <article class="destaque">
+              <h2 class="destaque-titulo"><a href={`/blog/${destaque.id}`}>{destaque.data.titulo}</a></h2>
+              <p>{destaque.data.resumo}</p>
+              <Dados post={destaque} />
+            </article>
+          )}
+        </div>
+        {destaque && <Capa post={destaque} tamanhos="(min-width: 48rem) 40vw, 100vw" principal />}
+      </div>
+    </section>
+  ) : (
+    <div class="largura cabeca"><h1>Textos, página {pagina}</h1></div>
+  )}
+  <div class="largura miolo">
+    {todos.length === 0 && <p>O primeiro texto está a caminho.</p>}
+    <Tags tags={agruparPorTag(todos)} rotulo="Assuntos" />
+    <Lista posts={primeira ? posts.slice(1) : posts} />
+    <Paginacao atual={pagina} total={totalDePaginas(todos)} />
+  </div>
+</Base>

@@ -1,0 +1,41 @@
+---
+import { LADO, simboloDe, temaDe } from "../lib/simbolo";
+import type { Post } from "../lib/posts";
+import { SITE } from "../site";
+
+interface Props {
+  post: Post;
+  /** Largura em que a capa aparece, no formato do atributo `sizes`. */
+  tamanhos: string;
+  principal?: boolean;
+}
+const { post, tamanhos, principal = false } = Astro.props;
+const { capa_chave, capa_larguras, capa_extensao, capa_alt } = post.data;
+const larguras = [...(capa_larguras ?? [])].sort((a, b) => a - b);
+const endereco = (l: number) => `${SITE.midia}/${capa_chave}/${l}.${capa_extensao}`;
+---
+{capa_chave && larguras.length ? (
+  <div class="capa">
+    <img
+      src={endereco(larguras.at(-1)!)}
+      srcset={larguras.map((l) => `${endereco(l)} ${l}w`).join(", ")}
+      sizes={tamanhos}
+      alt={principal ? capa_alt : ""}
+      loading={principal ? "eager" : "lazy"}
+      fetchpriority={principal ? "high" : "auto"}
+      decoding="async"
+    />
+  </div>
+) : (
+  <div class:list={["capa", `campo-${temaDe(post.id)}`]} aria-hidden="true">
+    <svg class="simbolo" viewBox={`0 0 ${LADO} ${LADO}`}>
+      {[0, 90, 180, 270].map((giro) => (
+        <g transform={`rotate(${giro} 20 20)`}>
+          {simboloDe(post.id).map((p) => (
+            <path class={p.destaque ? "peca-destaque" : "peca"} d={p.forma} transform={p.posicao} />
+          ))}
+        </g>
+      ))}
+    </svg>
+  </div>
+)}

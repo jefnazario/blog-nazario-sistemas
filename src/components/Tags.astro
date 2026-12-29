@@ -1,0 +1,14 @@
+---
+interface Props {
+  tags: { slug: string; nome: string }[];
+  rotulo: string;
+}
+const { tags, rotulo } = Astro.props;
+---
+{tags.length > 0 && (
+  <nav aria-label={rotulo}>
+    <ul class="tags">
+      {tags.map((t) => <li><a href={`/tag/${t.slug}`}>{t.nome}</a></li>)}
+    </ul>
+  </nav>
+)}

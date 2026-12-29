@@ -1,0 +1,10 @@
+---
+import Inicio from "../../components/Inicio.astro";
+import { listarPosts, totalDePaginas } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const total = totalDePaginas(await listarPosts());
+  return Array.from({ length: total - 1 }, (_, i) => ({ params: { n: String(i + 2) } }));
+}
+---
+<Inicio pagina={Number(Astro.params.n)} />

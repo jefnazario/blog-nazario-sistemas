@@ -1,0 +1,33 @@
+# Blog
+
+Site estático no Cloudflare Workers, painel em `/admin` e PostgreSQL no Aiven.
+
+## Desenvolvimento
+
+Requer Node 24. Na primeira vez, copie `.env.example` para `.env` e `.dev.vars.example` para `.dev.vars`.
+
+1. `npm install`
+2. `npm run banco`: PostgreSQL local na porta 5544, com dados de teste. Deixe aberto.
+3. `npm run dev`, em outro terminal. O painel abre como `dev@example.com`, sem login.
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | Testes, com um PostgreSQL próprio na porta 5545 |
+| `npm run check` | Tipos |
+| `npm run build` | Gera o site; precisa do banco no ar |
+| `npm run conferir` | Percorre o site gerado: links, títulos, canônicos, CSP e sitemap |
+| `npm run migrar` | Aplica `migrations/` no banco indicado em `.env.migracao` |
+
+Os posts são lidos ao iniciar o `npm run dev`. Reinicie-o para ver no site algo publicado pelo painel.
+
+`cloudflare.config.ts` ainda tem IDs, domínio e AUDs provisórios. Não faça deploy antes de trocá-los.
+`seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
+
+O aviso `Failed to run dependency scan` ao iniciar o `npm run dev` é inofensivo.
+
+## Site público
+
+- Nome, frase de abertura, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`.
+- Cores e fontes: início de `src/styles/site.css`.
+- Post sem foto de capa ganha um símbolo gerado a partir do endereço dele (`src/lib/simbolo.ts`). Mudar o endereço muda o símbolo.
+- `public/favicon.svg` e `public/cartao.png` (imagem de compartilhamento) são provisórios, até haver um logotipo.

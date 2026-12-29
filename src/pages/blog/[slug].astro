@@ -1,0 +1,65 @@
+---
+import { render } from "astro:content";
+import Capa from "../../components/Capa.astro";
+import Dados from "../../components/Dados.astro";
+import Lista from "../../components/Lista.astro";
+import Tags from "../../components/Tags.astro";
+import Base from "../../layouts/Base.astro";
+import { listarPosts, relacionados } from "../../lib/posts";
+import { SITE } from "../../site";
+
+export async function getStaticPaths() {
+  const posts = await listarPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, proximos: relacionados(post, posts) } }));
+}
+const { post, proximos } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const caminho = `/blog/${post.id}`;
+const url = new URL(caminho, SITE.url).href;
+const descricao = d.seo_descricao || d.resumo || undefined;
+const maior = Math.max(0, ...(d.capa_larguras ?? []));
+const imagem = d.capa_chave && maior ? `${SITE.midia}/${d.capa_chave}/${maior}.${d.capa_extensao}` : undefined;
+const dadosEstruturados = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: d.titulo,
+  description: descricao,
+  datePublished: d.publicado_em.toISOString(),
+  dateModified: d.atualizado_em.toISOString(),
+  inLanguage: "pt-BR",
+  mainEntityOfPage: url,
+  image: imagem,
+  author: { "@type": "Person", name: d.autor_nome, url: new URL(`/autor/${d.autor_slug}`, SITE.url).href },
+  publisher: { "@type": "Organization", name: SITE.nome, url: SITE.url },
+};
+---
+<Base
+  titulo={d.seo_titulo || d.titulo}
+  descricao={descricao}
+  caminho={caminho}
+  imagem={imagem}
+  artigo={{ publicado: d.publicado_em, atualizado: d.atualizado_em }}
+  dadosEstruturados={dadosEstruturados}
+>
+  <article>
+    <header class="largura post-cabeca">
+      <Capa post={post} tamanhos="(min-width: 48rem) 20rem, 100vw" principal />
+      <div>
+        <h1>{d.titulo}</h1>
+        {d.resumo && <p class="post-resumo">{d.resumo}</p>}
+        <Dados post={post} />
+      </div>
+    </header>
+    <div class="largura">
+      <div class="texto"><Content /></div>
+      <Tags tags={d.tags} rotulo="Assuntos deste texto" />
+    </div>
+  </article>
+  {proximos.length > 0 && (
+    <section class="largura continue" aria-labelledby="continue">
+      <h2 id="continue">Continue lendo</h2>
+      <Lista posts={proximos} nivel="h3" />
+    </section>
+  )}
+</Base>
