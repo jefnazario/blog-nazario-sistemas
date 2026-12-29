@@ -1,12 +1,12 @@
 const FRASE = ["Textos sobre software e tecnologia", "para quem cuida de um negócio."];
 
-/** Identidade e endereços do site. Troque aqui o que ainda é provisório. */
+/** Identidade e endereços do site. */
 export const SITE = {
   nome: "Nazario Sistemas",
   frase: FRASE, // a segunda parte aparece em verde na página inicial
   descricao: FRASE.join(" "),
-  url: "https://blog.seudominio.com.br", // provisório; igual a "dominio" em cloudflare.config.ts
-  midia: "https://media.seudominio.com.br", // provisório; igual ao de public/_headers
+  url: "https://blog.jnazario.com", // igual a "dominio" em cloudflare.config.ts
+  midia: "https://media.jnazario.com", // igual ao de public/_headers
 };
 /** Links da empresa no rodapé, os mesmos de www.jnazario.com. */
 export const EMPRESA = [

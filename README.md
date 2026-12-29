@@ -31,7 +31,7 @@ Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
 | `npm run build:staging` e `npm run deploy:staging` | Gera e publica o ambiente de testes |
 | `npm run medicao:criar`, `npm run cpu 24` e `npm run medicao:limpar` | Medição de CPU da etapa 2; temporários |
 
-`cloudflare.config.ts` ainda tem IDs, domínio e AUDs provisórios. Não faça deploy antes de trocá-los.
+`cloudflare.config.ts` ainda tem IDs, time e AUDs provisórios. Não faça deploy antes de trocá-los.
 O painel só responde no domínio `painel` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
 

@@ -19,7 +19,8 @@ Blog da Nazario Sistemas sobre software e tecnologia para negócios. Sucesso é 
 - Site público estático no Cloudflare Workers gratuito; nada nele pode depender do Worker nem do banco.
 - Tudo funciona sem JavaScript, exceto a busca.
 - Fora da primeira versão: comentários, newsletter e cadastro de leitores.
-- Em aberto: domínio do blog e texto institucional.
+- Endereços: blog.jnazario.com e painel.jnazario.com.
+- Em aberto: texto institucional.
 
 ## Brand Commitments
 
