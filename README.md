@@ -29,6 +29,7 @@ Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
 | `npm run conferir:aiven` | Confere `.env.aiven` e o banco, sem mostrar senhas |
 | `npm run migrar:aiven` | Aplica `migrations/` no Aiven |
 | `npm run usuario email "Nome" papel` | Cadastra quem entra no painel, ou muda o papel |
+| `npm run importar` | Cria posts a partir dos arquivos `.md` da pasta `posts/`; veja abaixo |
 | `npm run publicar` | Gera o site com os posts do Aiven, confere e publica em produção |
 | `npm run cpu 24` | CPU do painel nas últimas 24 horas e se houve interrupção (erro 1102). Requer `npx cf auth login` |
 
@@ -39,6 +40,41 @@ O painel só responde no domínio `PAINEL` de `cloudflare.config.ts`; no do blog
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
 
 O aviso `Failed to run dependency scan` ao iniciar o `npm run dev` é inofensivo.
+
+## Posts por arquivo
+
+Coloque um arquivo `.md` por post em `posts/`, que fica fora do Git. O modelo é `modelo-de-post.md`.
+
+| Comando | O que faz |
+|---|---|
+| `npm run importar conferir` | Mostra o que seria criado e os erros, sem gravar |
+| `npm run importar` | Cria os posts novos e não mexe nos que já existem |
+| `npm run importar atualizar` | Também troca o texto dos existentes pelo do arquivo |
+| `npm run importar datas` | Segue a data da primeira linha da ficha (`# Post 002. 30/12/2026. …`): publica as que já chegaram e agenda as futuras para 9h de Brasília |
+
+As palavras podem ser combinadas: `npm run importar datas conferir`.
+
+Post agendado: às 9h o cron o marca como publicado no banco, mas o site só muda com `npm run publicar`. Rode o comando depois das 9h05. Até lá, o log do Worker registra que o build não foi disparado; é esperado até a etapa 5.
+
+Para usar outra pasta: `npm run importar C:\caminho\da\pasta`.
+
+| Campo do cabeçalho | Regra |
+|---|---|
+| `titulo` | Até 200 caracteres. Se faltar, vale a primeira linha `# Título` do texto |
+| `slug` | Endereço e identidade do post. Se faltar, sai do nome do arquivo |
+| `resumo` | Até 500 caracteres; aparece nas listas e no Google |
+| `tags` | Lista de nomes; as novas são criadas |
+| `status` | `rascunho`, `publicado` ou `agendado`. Se faltar, o post novo entra como rascunho e o existente fica como está |
+| `agendado_para` | Obrigatório nos agendados: `2027-01-10T09:00:00-03:00` |
+| `autor` | E-mail ou slug de quem está cadastrado. Se faltar, o primeiro administrador |
+| `seo_titulo`, `seo_descricao` | Opcionais; substituem título e resumo no Google |
+
+Também vale o formato da ferramenta de textos: uma ficha com `**Título:**`, `**Slug sugerido:**` e `**Meta description:**` (que vira o resumo), uma linha `---` e o texto. `**Status:**` e `**Agendado para:**` são opcionais. Os outros campos da ficha e as versões para LinkedIn e Instagram não vão para o blog. Arquivos em inglês e espanhol são ignorados.
+
+- Textos com dois-pontos no cabeçalho precisam de aspas. Os arquivos devem estar em UTF-8.
+- Trocar o slug cria outro post. `atualizar` substitui também o que foi editado no painel, mas a versão anterior fica em `revisoes`.
+- Um arquivo em `rascunho` ou `agendado` nunca tira do ar um post já publicado.
+- Um arquivo com erro não impede os outros; o comando termina com código 1.
 
 ## Site público
 

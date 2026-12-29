@@ -9,4 +9,5 @@ dist/
 !.env.aiven.example
 .dev.vars*
 !.dev.vars.example
+/posts/
 *.pem

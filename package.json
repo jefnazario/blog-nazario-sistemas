@@ -16,8 +16,9 @@
     "conferir:aiven": "node --env-file=.env.aiven scripts/conferir-aiven.mjs",
     "migrar:aiven": "node --env-file=.env.aiven scripts/migrar.mjs",
     "usuario": "node --env-file=.env.aiven scripts/usuario.mjs",
+    "importar": "node --env-file=.env.aiven scripts/importar.mjs",
     "build:aiven": "node --env-file=.env.aiven node_modules/cf/bin/cf build",
-    "publicar": "npm run build:aiven && npm run conferir && cf deploy --prebuilt --secrets-file .env.segredos",
+    "publicar": "npm run build:aiven && npm run conferir && cf deploy --prebuilt --secrets-file .env.segredos && node --env-file=.env.aiven scripts/registrar-publicacao.mjs",
     "cpu": "node scripts/cpu.mjs"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
     "cf": "^1.4.0",
     "embedded-postgres": "17.12.0-beta.19",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "yaml": "^2.9.1"
   }
 }
