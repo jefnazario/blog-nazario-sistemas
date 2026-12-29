@@ -40,6 +40,6 @@ O aviso `Failed to run dependency scan` ao iniciar o `npm run dev` é inofensivo
 ## Site público
 
 - Nome, frase de abertura, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`. O domínio do painel fica só em `cloudflare.config.ts`.
-- Cores e fontes: início de `src/styles/site.css`.
-- Post sem foto de capa ganha um símbolo gerado a partir do endereço dele (`src/lib/simbolo.ts`). Mudar o endereço muda o símbolo.
-- `public/favicon.svg` e `public/cartao.png` (imagem de compartilhamento) são provisórios, até haver um logotipo.
+- Identidade: a de www.jnazario.com. Cores, fonte (Cabin) e tema claro/escuro ficam em `src/styles/marca.css`, que o painel também usa; o logotipo, em `src/marca/`; os links da empresa no rodapé, em `src/site.ts`. O tema segue o aparelho do leitor.
+- Post sem foto de capa ganha um símbolo no losango do logotipo, gerado a partir do endereço dele (`src/lib/simbolo.ts`). Mudar o endereço muda o símbolo.
+- `public/favicon.png` e `public/cartao.jpg` (imagem de compartilhamento) são os do site da empresa.

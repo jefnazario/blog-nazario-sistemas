@@ -1,11 +1,14 @@
 ---
-import "@fontsource-variable/familjen-grotesk/wght.css";
-import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
-import fonteTitulo from "@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url";
-import fonteTexto from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
+import "@fontsource-variable/cabin/wght.css";
+import "@fontsource-variable/cabin/wght-italic.css";
+import fonte from "@fontsource-variable/cabin/files/cabin-latin-wght-normal.woff2?url";
+import logoClaro from "../marca/logo-claro.webp?url";
+import logoEscuro from "../marca/logo-escuro.webp?url";
+import simbolo from "../marca/simbolo.webp?url";
+import "../styles/marca.css";
 import "../styles/site.css";
 import { jsonParaScript } from "../lib/texto";
-import { SITE } from "../site";
+import { EMPRESA, SITE } from "../site";
 
 interface Props {
   /** Sem título, a página usa o nome do site. */
@@ -20,7 +23,7 @@ interface Props {
 const { titulo, descricao = SITE.descricao, caminho, imagem, artigo, dadosEstruturados } = Astro.props;
 const completo = titulo ? `${titulo} | ${SITE.nome}` : SITE.nome;
 const canonico = caminho && new URL(caminho, SITE.url).href;
-const cartao = imagem ?? new URL("/cartao.png", SITE.url).href;
+const cartao = imagem ?? new URL("/cartao.jpg", SITE.url).href;
 const menu = [
   { href: "/", texto: "Textos" },
   { href: "/sobre", texto: "Sobre" },
@@ -35,11 +38,11 @@ const menu = [
     <title>{completo}</title>
     <meta name="description" content={descricao} />
     {canonico ? <link rel="canonical" href={canonico} /> : <meta name="robots" content="noindex" />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="alternate" type="application/rss+xml" title={SITE.nome} href="/rss.xml" />
-    <link rel="preload" as="font" type="font/woff2" href={fonteTitulo} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={fonteTexto} crossorigin />
-    <meta name="theme-color" content="#0b4f43" />
+    <link rel="preload" as="font" type="font/woff2" href={fonte} crossorigin />
+    <meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#020c08" media="(prefers-color-scheme: dark)" />
     <meta property="og:site_name" content={SITE.nome} />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:type" content={artigo ? "article" : "website"} />
@@ -55,8 +58,14 @@ const menu = [
   <body>
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
     <header class="topo">
-      <div class="largura topo-linha">
-        <a class="marca" href="/">{SITE.nome}</a>
+      <div class="topo-linha">
+        <a class="marca" href="/">
+          <picture>
+            <source media="(max-width: 29.99rem)" srcset={simbolo} width="144" height="144" />
+            <source media="(prefers-color-scheme: dark)" srcset={logoClaro} />
+            <img src={logoEscuro} alt={SITE.nome} width="600" height="144" />
+          </picture>
+        </a>
         <nav aria-label="Principal">
           <ul class="menu">
             {menu.map((m) => <li><a href={m.href} aria-current={m.href === caminho ? "page" : undefined}>{m.texto}</a></li>)}
@@ -65,13 +74,27 @@ const menu = [
       </div>
     </header>
     <main id="conteudo" tabindex="-1"><slot /></main>
-    <footer class="rodape">
-      <div class="largura rodape-linha">
-        <p>{SITE.nome}</p>
-        <ul class="menu">
-          <li><a href="/sobre">Sobre</a></li>
-          <li><a href="/rss.xml">RSS</a></li>
-        </ul>
+    <footer class="rodape escuro">
+      <div class="largura">
+        <div class="rodape-grade">
+          <div class="rodape-marca">
+            <img src={logoClaro} alt={SITE.nome} width="600" height="144" loading="lazy" />
+            <p>Soluções digitais que transformam o seu negócio.</p>
+          </div>
+          <div>
+            <h2>Blog</h2>
+            <ul>
+              {menu.map((m) => <li><a href={m.href}>{m.texto}</a></li>)}
+              <li><a href="/rss.xml">RSS</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Empresa</h2>
+            <ul>{EMPRESA.map((l) => <li><a href={l.href}>{l.texto}</a></li>)}</ul>
+          </div>
+        </div>
+        <p class="assinatura">Tecnologia é ferramenta. <span>Pessoas são a solução.</span></p>
+        <p class="direitos">© {SITE.nome}. Todos os direitos reservados.</p>
       </div>
     </footer>
   </body>

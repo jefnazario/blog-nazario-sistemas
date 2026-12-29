@@ -12,18 +12,18 @@ Público geral, que chega por buscas ou redes sociais, muitas vezes no celular e
 
 ## Product Purpose
 
-Blog da Nazário Sistemas sobre software e tecnologia para negócios. Sucesso é o leitor entender o texto e encontrar o próximo.
+Blog da Nazario Sistemas sobre software e tecnologia para negócios. Sucesso é o leitor entender o texto e encontrar o próximo.
 
 ## Capabilities and Constraints
 
 - Site público estático no Cloudflare Workers gratuito; nada nele pode depender do Worker nem do banco.
 - Tudo funciona sem JavaScript, exceto a busca.
 - Fora da primeira versão: comentários, newsletter e cadastro de leitores.
-- Em aberto: domínio, logotipo, texto institucional e canais de contato.
+- Em aberto: domínio do blog e texto institucional.
 
 ## Brand Commitments
 
-Nome: Nazário Sistemas. Não há logotipo nem cores oficiais registrados.
+Nome: Nazario Sistemas, sem acento, como no logotipo. A identidade é a de https://www.jnazario.com/, registrada em `src/styles/marca.css` e `src/marca/`: verde #00c07f, fonte Cabin, formas em pílula, losango do logotipo, temas claro e escuro. Assinatura: "Tecnologia é ferramenta. Pessoas são a solução." Texto sobre o verde é sempre escuro.
 
 ## Evidence on Hand
 

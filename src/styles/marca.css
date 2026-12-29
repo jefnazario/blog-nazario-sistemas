@@ -1,0 +1,55 @@
+/* Identidade da Nazario Sistemas, tirada de www.jnazario.com (css/layout.css e css/theme-light.css). */
+:root {
+  --verde: #00c07f;
+  --sobre-verde: #020c08; /* texto sobre o verde da marca é sempre escuro */
+  --verde-profundo: #0f3a2c;
+  --menta: #76f1a0;
+  --verde-titulo: #00995f; /* só em letras grandes */
+  --verde-texto: #067a50; /* o #08875a do site, um pouco mais escuro para ler bem em letras pequenas */
+  --papel: #f3f6f4;
+  --superficie: #fff;
+  --realce: #dcf2e6;
+  --tinta: #0b1f17;
+  --tinta-suave: rgb(11 31 23 / 0.74);
+  --linha: rgb(11 31 23 / 0.12);
+  --contorno: rgb(11 31 23 / 0.56);
+  --sombra: 0 0 0 1px rgb(11 31 23 / 0.05), 0 14px 34px -14px rgb(16 48 34 / 0.28);
+  --fonte: "Cabin Variable", system-ui, sans-serif;
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+  accent-color: var(--verde);
+}
+
+/* O tema segue o aparelho. As áreas .escuro são iguais nos dois temas, como no site. */
+.escuro {
+  --verde-titulo: #00c07f;
+  --verde-texto: #76f1a0;
+  --papel: #020c08;
+  --superficie: #0b1a14;
+  --realce: #0c2a1e;
+  --tinta: #f2f7f4;
+  --tinta-suave: rgb(242 247 244 / 0.76);
+  --linha: rgb(255 255 255 / 0.12);
+  --contorno: rgb(242 247 244 / 0.5);
+  --sombra: 0 0 0 1px rgb(255 255 255 / 0.09), 0 12px 32px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+  color: var(--tinta);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --verde-titulo: #00c07f;
+    --verde-texto: #76f1a0;
+    --papel: #020c08;
+    --superficie: #0b1a14;
+    --realce: #0c2a1e;
+    --tinta: #f2f7f4;
+    --tinta-suave: rgb(242 247 244 / 0.76);
+    --linha: rgb(255 255 255 / 0.12);
+    --contorno: rgb(242 247 244 / 0.5);
+    --sombra: 0 0 0 1px rgb(255 255 255 / 0.09), 0 12px 32px rgb(0 0 0 / 0.35);
+    color-scheme: dark;
+  }
+}
+
+::selection { background: var(--verde); color: var(--sobre-verde); }
+:focus-visible { outline: 2px solid var(--verde-texto); outline-offset: 3px; }

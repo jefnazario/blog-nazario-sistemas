@@ -24,21 +24,19 @@ const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite"
   dadosEstruturados={primeira ? dadosEstruturados : undefined}
 >
   {primeira ? (
-    <section class="abertura">
-      <div class="largura abertura-grade">
-        <div class="abertura-texto">
-          <h1 class="abertura-frase">{SITE.descricao}</h1>
-          {destaque && (
-            <article class="destaque">
-              <h2 class="destaque-titulo"><a href={`/blog/${destaque.id}`}>{destaque.data.titulo}</a></h2>
-              <p>{destaque.data.resumo}</p>
-              <Dados post={destaque} />
-            </article>
-          )}
-        </div>
-        {destaque && <Capa post={destaque} tamanhos="(min-width: 48rem) 40vw, 100vw" principal />}
-      </div>
-    </section>
+    <div class="largura abertura">
+      <h1>{SITE.frase[0]} <span>{SITE.frase[1]}</span></h1>
+      {destaque && (
+        <article class="destaque escuro">
+          <div class="destaque-texto">
+            <h2 class="destaque-titulo"><a href={`/blog/${destaque.id}`}>{destaque.data.titulo}</a></h2>
+            <p>{destaque.data.resumo}</p>
+            <Dados post={destaque} />
+          </div>
+          <Capa post={destaque} tamanhos="(min-width: 48rem) 40vw, 100vw" principal />
+        </article>
+      )}
+    </div>
   ) : (
     <div class="largura cabeca"><h1>Textos, página {pagina}</h1></div>
   )}

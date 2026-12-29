@@ -2,8 +2,9 @@
  * Desenha um símbolo geométrico para cada post, sempre o mesmo para o mesmo texto.
  * Quatro módulos são sorteados e girados quatro vezes em torno do centro, o que
  * garante a simetria: por isso o símbolo pode girar 90° e cair sobre si mesmo.
+ * O CSS o recorta no losango do logotipo.
  */
-export const TEMAS = ["verde", "ipe", "coral", "ceu"] as const;
+export const TEMAS = ["profundo", "claro", "verde", "menta"] as const;
 export type Tema = (typeof TEMAS)[number];
 
 export const LADO = 40;

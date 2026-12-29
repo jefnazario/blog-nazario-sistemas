@@ -29,13 +29,15 @@ const endereco = (l: number) => `${SITE.midia}/${capa_chave}/${l}.${capa_extensa
 ) : (
   <div class:list={["capa", `campo-${temaDe(post.id)}`]} aria-hidden="true">
     <svg class="simbolo" viewBox={`0 0 ${LADO} ${LADO}`}>
-      {[0, 90, 180, 270].map((giro) => (
-        <g transform={`rotate(${giro} 20 20)`}>
-          {simboloDe(post.id).map((p) => (
-            <path class={p.destaque ? "peca-destaque" : "peca"} d={p.forma} transform={p.posicao} />
-          ))}
-        </g>
-      ))}
+      <g class="simbolo-giro">
+        {[0, 90, 180, 270].map((giro) => (
+          <g transform={`rotate(${giro} 20 20)`}>
+            {simboloDe(post.id).map((p) => (
+              <path class={p.destaque ? "peca-destaque" : "peca"} d={p.forma} transform={p.posicao} />
+            ))}
+          </g>
+        ))}
+      </g>
     </svg>
   </div>
 )}
