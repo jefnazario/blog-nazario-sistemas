@@ -17,8 +17,9 @@
     "migrar:aiven": "node --env-file=.env.aiven scripts/migrar.mjs",
     "usuario": "node --env-file=.env.aiven scripts/usuario.mjs",
     "importar": "node --env-file=.env.aiven scripts/importar.mjs",
+    "build:nuvem": "cf build && npm run conferir",
     "build:aiven": "node --env-file=.env.aiven node_modules/cf/bin/cf build",
-    "publicar": "npm run build:aiven && npm run conferir && cf deploy --prebuilt --secrets-file .env.segredos && node --env-file=.env.aiven scripts/registrar-publicacao.mjs",
+    "publicar": "npm run build:aiven && npm run conferir && cf deploy --prebuilt && node --env-file=.env.aiven scripts/registrar-publicacao.mjs",
     "cpu": "node scripts/cpu.mjs"
   },
   "dependencies": {

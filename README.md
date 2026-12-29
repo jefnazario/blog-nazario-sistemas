@@ -35,7 +35,19 @@ Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
 
 Só existe o ambiente de produção: https://blog.jnazario.com e https://painel.jnazario.com/admin.
 Até o build automático (etapa 5 do plano), publicar um post no painel só aparece no site depois de `npm run publicar`.
-O `DEPLOY_HOOK_URL` fica em `.env.segredos`, ainda com um valor provisório.
+O `DEPLOY_HOOK_URL` é um segredo do Worker, gravado só no painel da Cloudflare (**Settings > Variables and Secrets**). Os deploys não mexem nele.
+
+### Build na Cloudflare (Workers Builds)
+
+| Campo | Valor |
+|---|---|
+| Repositório e branch | `jefnazario/blog-nazario-sistemas`, `main` |
+| Build command | `npm run build:nuvem` |
+| Deploy command | `npx cf deploy --prebuilt` |
+| Builds de outras branches | desligados |
+| Segredos de build | `BLOG_BUILD_DATABASE_URL` e `AIVEN_CA`, com os valores de `.env.aiven` |
+
+Um push na `main` ou o Deploy Hook gera o site e publica. Se o build falhar, o site anterior continua no ar.
 O painel só responde no domínio `PAINEL` de `cloudflare.config.ts`; no do blog, `/admin` dá 404. Em `npm run dev`, os dois ficam em `localhost:4321`.
 `seeds/` contém dados fictícios e nunca deve ser aplicada no Aiven.
 

@@ -3,6 +3,9 @@ import cloudflare from "@astrojs/cloudflare";
 import { consultarNoBuild } from "./src/lib/banco-build.ts";
 import { SITE } from "./src/site.ts";
 
+// O simulador do build exige um endereço para a ligação BANCO, mas nenhuma página pronta a usa. Localmente vale o do .env.
+process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_BANCO ??= "postgres://sem:uso@127.0.0.1:5432/build";
+
 // Lido antes dos posts: se algo mudar durante o build, o painel acusa site desatualizado.
 const [{ pedido }] = await consultarNoBuild("SELECT pedido FROM publicacao");
 const redirecionamentos = await consultarNoBuild("SELECT origem, destino FROM redirecionamentos");
