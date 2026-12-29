@@ -30,7 +30,7 @@ Leem `.env.aiven` (modelo em `.env.aiven.example`), nunca o banco local.
 | `npm run migrar:aiven` | Aplica `migrations/` no Aiven |
 | `npm run usuario email "Nome" papel` | Cadastra quem entra no painel, ou muda o papel |
 | `npm run publicar` | Gera o site com os posts do Aiven, confere e publica em produção |
-| `npm run medicao:criar`, `npm run cpu 24` e `npm run medicao:limpar` | Medição de CPU da etapa 2; temporários |
+| `npm run cpu 24` | CPU do painel nas últimas 24 horas e se houve interrupção (erro 1102). Requer `npx cf auth login` |
 
 Só existe o ambiente de produção: https://blog.jnazario.com e https://painel.jnazario.com/admin.
 Até o build automático (etapa 5 do plano), publicar um post no painel só aparece no site depois de `npm run publicar`.

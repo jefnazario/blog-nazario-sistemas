@@ -45,17 +45,10 @@ function rotaDe(w: any): string {
   return `${pedido.method ?? "?"} ${new URL(pedido.url).pathname.replace(/^(\/admin\/posts)\/.+/, "$1/…")}`;
 }
 
-/** Com menos chamadas, o p99 é só a pior delas, em geral a primeira após uma pausa. */
-const MINIMO = 100;
-
-/** O registro arredonda para baixo: 6 pode ser 6,9. Por isso os cortes usam "a partir de". */
-export function decidir(linhas: Linha[]): string {
+export function concluir(linhas: Linha[]): string {
   if (!linhas.length) return "Nenhuma chamada encontrada no período.";
-  if (linhas.some((l) => l.excedidas)) return "PAGO: a Cloudflare interrompeu chamadas do painel. Assine o Workers Paid.";
-  const medidas = linhas.filter((l) => l.chamadas >= MINIMO);
-  if (!medidas.length) return `POUCOS DADOS: nenhuma operação tem ${MINIMO} chamadas. Abra /admin/medir e clique em Medir.`;
-  const pior = Math.max(...medidas.map((l) => l.p99));
-  if (pior >= 10) return "PAGO: o painel passa dos 10 ms. Assine o Workers Paid.";
-  if (pior >= 7) return "AJUSTAR: perto do limite. Troque telas do servidor por página estática + API e meça de novo.";
-  return "GRATUITO: há folga. Siga para o painel.";
+  const n = linhas.reduce((soma, l) => soma + l.excedidas, 0);
+  return n
+    ? `ATENÇÃO: ${n} chamada(s) interrompida(s) por CPU (erro 1102). Assine o Workers Paid e publique de novo.`
+    : "Nenhuma chamada interrompida por CPU.";
 }

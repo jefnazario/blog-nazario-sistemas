@@ -6,5 +6,3 @@ input, textarea { box-sizing: border-box; width: 100%; padding: 0.5rem 0.75rem; 
 button { justify-self: start; padding: 0.6rem 1.25rem; border: 0; border-radius: 999px; background: var(--verde); color: var(--sobre-verde); font: inherit; font-weight: 600; cursor: pointer; }
 button:disabled { opacity: 0.6; cursor: default; }
 .posts span { margin-left: 0.5rem; color: var(--tinta-suave); }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 0.5rem; border-bottom: 1px solid var(--linha); text-align: left; }
