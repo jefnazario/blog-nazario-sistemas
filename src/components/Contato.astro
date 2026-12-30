@@ -1,0 +1,32 @@
+---
+import { linkDaEmpresa, TEXTOS, type Idioma } from "../idiomas";
+import { EMPRESA } from "../site";
+import Botao from "./Botao.astro";
+import Palavras from "./Palavras.astro";
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = TEXTOS[idioma].contato;
+---
+<section class="nz-section nz-section--sm" id="contato" aria-labelledby="contato-titulo">
+  <div class="nz-wrap">
+    <div class="nz-cta-box" data-clip>
+      <div class="nz-cta-box__row">
+        <div class="nz-cta-box__copy">
+          <span class="nz-eyebrow">{t.chamada}</span>
+          <h2 id="contato-titulo" data-split><Palavras texto={t.titulo} /></h2>
+          <div class="nz-btn-row">
+            <Botao class="nz-cta--lg" href={`${EMPRESA.whatsapp}?text=${encodeURIComponent(t.mensagem)}`} target="_blank" rel="noopener" texto={t.whatsapp} icone="whatsapp" />
+            <Botao class="nz-cta--soft nz-cta--lg" href={`mailto:${EMPRESA.email}`} texto={t.email} />
+          </div>
+        </div>
+        <div class="nz-cta-box__lines">
+          <a href={EMPRESA.instagram} target="_blank" rel="noopener">@nazariosistemas</a>
+          <a href={linkDaEmpresa(EMPRESA.site, idioma)}>jnazario.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

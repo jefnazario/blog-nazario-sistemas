@@ -92,8 +92,11 @@ Também vale o formato da ferramenta de textos: uma ficha com `**Título:**`, `*
 
 ## Site público
 
-- Idiomas: português na raiz, inglês em `/en` e espanhol em `/es`. Um idioma só entra no site quando tem um post publicado; a troca de idioma no topo aparece junto. Endereços e textos fixos ficam em `src/idiomas.ts`; o texto do Sobre, em `src/pages/[...sobre].astro`; o da política de privacidade, em `src/privacidade/`, com a data em `src/pages/[...privacidade].astro`. Os slugs não se repetem entre idiomas. Links para www.jnazario.com ganham `?lang=en` ou `?lang=es`.
+- Idiomas: português na raiz, inglês em `/en` e espanhol em `/es`. Um idioma só entra no site quando tem um post publicado; a troca de idioma no topo aparece junto. Endereços e textos fixos ficam em `src/idiomas.ts`; o da política de privacidade, em `src/privacidade/`, com a data em `src/pages/[...privacidade].astro`. Os slugs não se repetem entre idiomas. Links para www.jnazario.com ganham `?lang=en` ou `?lang=es`.
 - Nome, domínio e endereço das imagens: `src/site.ts`. O domínio também está em `cloudflare.config.ts`, e o das imagens em `public/_headers`. O domínio do painel fica só em `cloudflare.config.ts`.
-- Identidade: a de www.jnazario.com. Cores, fonte (Cabin) e tema claro/escuro ficam em `src/styles/marca.css`, que o painel também usa; o logotipo, em `src/marca/`; os links da empresa no rodapé, em `src/site.ts`. O tema segue o aparelho do leitor.
-- Post sem foto de capa ganha um símbolo no losango do logotipo, gerado a partir do endereço dele (`src/lib/simbolo.ts`). Mudar o endereço muda o símbolo.
+- Identidade: a de www.jnazario.com. Topo, rodapé e efeitos são cópias dos do site: `layout.css`, `site.css` e `tema-claro.css` em `src/styles/`, `src/scripts/layout.ts` e os componentes `Topo` e `Rodape`. O que é só do blog fica em `src/styles/blog.css`. `src/styles/marca.css` é usado apenas pelo painel. O logotipo fica em `src/marca/`; os links da empresa, em `src/site.ts`. O tema segue o aparelho até o leitor escolher outro; a escolha fica no navegador (localStorage) e vai no link (`?theme=`) entre o blog e o site.
+- A página inicial reúne os textos recentes, a busca, os assuntos, a lista completa e o Sobre. `/busca` e `/sobre` redirecionam para ela.
+- Post sem foto ganha uma capa animada (`src/lib/capa.ts`): os desenhos saem das palavras do texto e a formação alterna na ordem de publicação. Nada precisa ser feito ao publicar.
+- No texto, um título "1. Assunto" ganha o número em destaque, e um parágrafo que é só um link em negrito vira link com seta. O sumário é montado com os títulos `##` (`src/lib/artigo.ts`). A autoavaliação aparece só nos textos listados em `AUTOAVALIACAO`, no mesmo arquivo.
+- Nome completo, foto e cargo de um autor: `AUTORES`, em `src/components/Autoria.astro`. Quem não está lá aparece com o nome do painel e as iniciais.
 - `public/favicon.png` e `public/cartao.jpg` (imagem de compartilhamento) são os do site da empresa.

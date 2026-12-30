@@ -1,5 +1,6 @@
 ---
 import Lista from "../components/Lista.astro";
+import Palavras from "../components/Palavras.astro";
 import { CAMINHOS, PADRAO, TEXTOS } from "../idiomas";
 import Base from "../layouts/Base.astro";
 import { idiomasNoAr, listarPosts, rota } from "../lib/posts";
@@ -20,6 +21,11 @@ const { autor_nome: nome, autor_bio, autor_slug: slug } = posts[0].data;
 const bio = idioma === PADRAO ? autor_bio : ""; // o cadastro só guarda a biografia em português
 ---
 <Base idioma={idioma} titulo={nome} descricao={bio || TEXTOS[idioma].doAutor(nome, SITE.nome)} caminho={CAMINHOS[idioma].autor(slug)}>
-  <div class="largura cabeca"><h1>{nome}</h1>{bio && <p>{bio}</p>}</div>
-  <div class="largura miolo"><Lista posts={posts} autor={false} /></div>
+  <header class="nz-hero nz-hero--short bl-simple" data-hero>
+    <div class="nz-wrap">
+      <h1 class="nz-display" data-split><Palavras texto={nome} /></h1>
+      {bio && <p class="nz-lead nz-hero__in">{bio}</p>}
+    </div>
+  </header>
+  <div class="nz-wrap"><Lista posts={posts} /></div>
 </Base>

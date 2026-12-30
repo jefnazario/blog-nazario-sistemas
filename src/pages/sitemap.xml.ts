@@ -1,5 +1,5 @@
 import { CAMINHOS } from "../idiomas";
-import { agruparPorTag, idiomasNoAr, listarPosts, totalDePaginas } from "../lib/posts";
+import { agruparPorTag, idiomasNoAr, listarPosts } from "../lib/posts";
 import { SITE } from "../site";
 
 const url = (caminho: string, alterado?: Date) =>
@@ -10,9 +10,8 @@ export const GET = async () => {
     const c = CAMINHOS[idioma];
     const posts = await listarPosts(idioma);
     return [
-      url(c.sobre),
+      url(c.inicio),
       url(c.privacidade),
-      ...Array.from({ length: totalDePaginas(posts) }, (_, i) => url(c.pagina(i + 1))),
       ...posts.map((p) => url(c.post(p.id), p.data.atualizado_em)),
       ...agruparPorTag(posts).map((t) => url(c.tag(t.slug))),
       ...[...new Set(posts.map((p) => p.data.autor_slug))].map((s) => url(c.autor(s))),

@@ -1,0 +1,15 @@
+---
+import type { Titulo } from "../lib/artigo";
+
+interface Props {
+  titulos: Titulo[];
+  rotulo: string;
+}
+const { titulos, rotulo } = Astro.props;
+---
+{titulos.length > 1 && (
+  <nav class="bl-toc" data-toc aria-labelledby="sumario-titulo">
+    <p class="bl-toc__head"><span id="sumario-titulo">{rotulo}</span><b data-toc-pct aria-hidden="true">0%</b></p>
+    <ol>{titulos.map((t) => <li><a href={`#${t.id}`} set:html={t.texto} /></li>)}</ol>
+  </nav>
+)}

@@ -1,0 +1,131 @@
+---
+// Topo e menu do celular: iguais aos de www.jnazario.com (js/site-layout.js). Mudou lá, mude aqui.
+import logoClaro from "../marca/logo-claro.webp?url";
+import logoEscuro from "../marca/logo-escuro.webp?url";
+import { CAMINHOS, linkDaEmpresa, TEXTOS, type Idioma } from "../idiomas";
+import { idiomasNoAr, type Versoes } from "../lib/posts";
+import { EMPRESA, SERVICOS, SITE } from "../site";
+import Botao from "./Botao.astro";
+import Icone from "./Icone.astro";
+
+interface Props {
+  idioma: Idioma;
+  versoes: Versoes;
+  naInicial: boolean;
+}
+const { idioma, versoes, naInicial } = Astro.props;
+const t = TEXTOS[idioma];
+const link = (href: string) => linkDaEmpresa(href, idioma);
+const noAr = await idiomasNoAr();
+const idiomas = noAr.map((i) => ({ i, href: versoes[i] ?? CAMINHOS[i].inicio, lang: TEXTOS[i].lang, nome: TEXTOS[i].nome, atual: i === idioma ? ("true" as const) : undefined }));
+const servicos = SERVICOS.map((s, n) => ({ ...s, ...t.servicos.itens[n]!, href: link(s.href) }));
+const blog = { href: CAMINHOS[idioma].inicio, "aria-current": naInicial ? ("page" as const) : ("true" as const) };
+---
+<header class="nz-header" id="topo">
+  <a class="nz-skip" href="#conteudo">{t.pular}</a>
+  <nav class="nz-nav" aria-label={t.navegacao}>
+    <a class="nz-nav__brand" href={link(EMPRESA.site)} aria-label={t.marca}>
+      <img src={logoClaro} alt={SITE.nome} width="600" height="144" />
+      <img class="nz-logo-light" src={logoEscuro} alt="" width="600" height="144" aria-hidden="true" />
+    </a>
+
+    <ul class="nz-nav__links">
+      <li><a class="nz-nav__link" href={link(EMPRESA.site)}>{t.menu.inicio}</a></li>
+      <li><a class="nz-nav__link" href={link(EMPRESA.sobre)}>{t.menu.sobre}</a></li>
+      <li class="nz-nav__item--drop">
+        <a class="nz-nav__link" href={link(EMPRESA.servicos)} aria-haspopup="true"><span>{t.menu.servicos}</span><Icone nome="chevron-down" class="nz-nav__caret" /></a>
+        <div class="nz-drop">
+          <div class="nz-drop__panel">
+            <ul class="nz-drop__list">
+              {servicos.map((s) => (
+                <li><a class="nz-drop__item" href={s.href}>
+                  <span class="nz-drop__icon"><Icone nome={s.icone} /></span>
+                  <span class="nz-drop__text"><strong>{s.titulo}</strong><small>{s.resumo}</small></span>
+                  <Icone nome="arrow-right" class="nz-drop__arrow" />
+                </a></li>
+              ))}
+            </ul>
+            <div class="nz-drop__preview" aria-hidden="true" data-active="0">
+              <div class="nz-fig nz-fig--systems">
+                <div class="nz-fig__art">
+                  <div class="nz-fig__chips"><span></span><span></span><span></span></div>
+                  <div class="nz-fig__bars"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <span class="nz-fig__count">01 / 04</span><strong>{servicos[0]!.titulo}</strong><small>{servicos[0]!.etiquetas}</small>
+              </div>
+              <div class="nz-fig nz-fig--platforms">
+                <div class="nz-fig__art">
+                  <div class="nz-fig__browser"><span class="nz-fig__urlbar"></span><div class="nz-fig__grid"><span></span><span></span><span></span><span></span></div></div>
+                </div>
+                <span class="nz-fig__count">02 / 04</span><strong>{servicos[1]!.titulo}</strong><small>{servicos[1]!.etiquetas}</small>
+              </div>
+              <div class="nz-fig nz-fig--apps">
+                <div class="nz-fig__art">
+                  <div class="nz-fig__phone"><span></span><span></span><span></span><span></span></div>
+                  <div class="nz-fig__phone nz-fig__phone--back"><span></span><span></span><span></span></div>
+                </div>
+                <span class="nz-fig__count">03 / 04</span><strong>{servicos[2]!.titulo}</strong><small>{servicos[2]!.etiquetas}</small>
+              </div>
+              <div class="nz-fig nz-fig--websites">
+                <div class="nz-fig__art">
+                  <div class="nz-fig__page"><span class="nz-fig__hero"></span><span class="nz-fig__line"></span><span class="nz-fig__line nz-fig__line--short"></span><span class="nz-fig__btn"></span></div>
+                </div>
+                <span class="nz-fig__count">04 / 04</span><strong>{servicos[3]!.titulo}</strong><small>{servicos[3]!.etiquetas}</small>
+              </div>
+            </div>
+          </div>
+          <div class="nz-drop__foot">
+            <a class="nz-drop__all" href={link(EMPRESA.servicos)}><span>{t.servicos.todos}</span> <Icone nome="arrow-right" /></a>
+            <a class="nz-drop__talk" href={link(EMPRESA.contato)}><span>{t.servicos.conversa}</span> <Icone nome="arrow-right" /></a>
+          </div>
+        </div>
+      </li>
+      <li><a class="nz-nav__link" href={link(EMPRESA.projetos)}>{t.menu.projetos}</a></li>
+      <li><a class="nz-nav__link is-active" {...blog}>Blog</a></li>
+    </ul>
+
+    {idiomas.length > 1 && (
+      <div class="nz-lang">
+        <button class="nz-lang__toggle" type="button" aria-haspopup="true" aria-label={`${t.idioma}: ${t.nome}`}>
+          <Icone nome="globe" /><span class="nz-lang__current">{idioma.toUpperCase()}</span><Icone nome="chevron-down" class="nz-nav__caret" />
+        </button>
+        <div class="nz-lang__menu" role="group" aria-label={t.idioma}>
+          {idiomas.map((o) => <a href={o.href} lang={o.lang} hreflang={o.lang} aria-current={o.atual}>{o.nome}</a>)}
+        </div>
+      </div>
+    )}
+
+    <button class="nz-theme" type="button" aria-label={t.tema}>
+      <Icone nome="sun" class="nz-theme__sun" /><Icone nome="moon" class="nz-theme__moon" />
+    </button>
+
+    <Botao href={link(EMPRESA.contato)} texto={t.menu.contato} />
+
+    <button class="nz-burger" type="button" aria-expanded="false" aria-controls="menu" aria-label={t.abrirMenu} data-abrir={t.abrirMenu} data-fechar={t.fecharMenu}>
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="nz-mobile" id="menu" data-lenis-prevent>
+    <div class="nz-mobile__inner">
+      <ul class="nz-mobile__links">
+        <li><a href={link(EMPRESA.site)}><span class="nz-mobile__num">01</span><span>{t.menu.inicio}</span></a></li>
+        <li><a href={link(EMPRESA.sobre)}><span class="nz-mobile__num">02</span><span>{t.menu.sobre}</span></a></li>
+        <li>
+          <a href={link(EMPRESA.servicos)}><span class="nz-mobile__num">03</span><span>{t.menu.servicos}</span></a>
+          <ul class="nz-mobile__chips">{servicos.map((s) => <li><a href={s.href}>{s.titulo}</a></li>)}</ul>
+        </li>
+        <li><a href={link(EMPRESA.projetos)}><span class="nz-mobile__num">04</span><span>{t.menu.projetos}</span></a></li>
+        <li><a class="is-active" {...blog}><span class="nz-mobile__num">05</span><span>Blog</span></a></li>
+      </ul>
+      <div class="nz-mobile__foot">
+        {idiomas.length > 1 && (
+          <div class="nz-mobile__lang" role="group" aria-label={t.idioma}>
+            {idiomas.map((o) => <a href={o.href} lang={o.lang} hreflang={o.lang} aria-current={o.atual} aria-label={o.nome}>{o.i.toUpperCase()}</a>)}
+          </div>
+        )}
+        <Botao class="nz-cta--block" href={link(EMPRESA.contato)} texto={t.menu.contato} />
+      </div>
+    </div>
+  </div>
+</header>

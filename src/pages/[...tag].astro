@@ -1,5 +1,6 @@
 ---
 import Lista from "../components/Lista.astro";
+import Palavras from "../components/Palavras.astro";
 import { CAMINHOS, TEXTOS } from "../idiomas";
 import Base from "../layouts/Base.astro";
 import { agruparPorTag, idiomasNoAr, listarPosts, rota } from "../lib/posts";
@@ -18,6 +19,11 @@ const { idioma, tag } = Astro.props;
 const t = TEXTOS[idioma];
 ---
 <Base idioma={idioma} titulo={tag.nome} descricao={t.sobreTag(tag.nome, SITE.nome)} caminho={CAMINHOS[idioma].tag(tag.slug)}>
-  <div class="largura cabeca"><h1>{tag.nome}</h1><p>{t.quantos(tag.posts.length)}</p></div>
-  <div class="largura miolo"><Lista posts={tag.posts} /></div>
+  <header class="nz-hero nz-hero--short bl-simple" data-hero>
+    <div class="nz-wrap">
+      <h1 class="nz-display" data-split><Palavras texto={tag.nome} /></h1>
+      <p class="nz-lead nz-hero__in">{t.quantos(tag.posts.length)}</p>
+    </div>
+  </header>
+  <div class="nz-wrap"><Lista posts={tag.posts} /></div>
 </Base>

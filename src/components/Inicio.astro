@@ -1,55 +1,64 @@
 ---
 import { CAMINHOS, TEXTOS, type Idioma } from "../idiomas";
 import Base from "../layouts/Base.astro";
-import { agruparPorTag, fatiar, listarPosts, totalDePaginas, versoesDe } from "../lib/posts";
-import { SITE } from "../site";
-import Capa from "./Capa.astro";
-import Dados from "./Dados.astro";
+import { agruparPorTag, listarPosts, versoesDe } from "../lib/posts";
+import { SITE, TEXTOS_NO_FICHARIO } from "../site";
+import Fichario from "./Fichario.astro";
+import Icone from "./Icone.astro";
 import Lista from "./Lista.astro";
-import Paginacao from "./Paginacao.astro";
-import Tags from "./Tags.astro";
+import Palavras from "./Palavras.astro";
 
 interface Props {
   idioma: Idioma;
-  pagina: number;
 }
-const { idioma, pagina } = Astro.props;
+const { idioma } = Astro.props;
 const t = TEXTOS[idioma];
-const caminhos = CAMINHOS[idioma];
-const todos = await listarPosts(idioma);
-const posts = fatiar(todos, pagina);
-const primeira = pagina === 1;
-const [destaque] = posts;
-const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.nome, url: new URL(caminhos.inicio, SITE.url).href, inLanguage: t.lang };
+const { inicio, indice, rss, tag } = CAMINHOS[idioma];
+const posts = await listarPosts(idioma);
+const tags = agruparPorTag(posts);
+const { resultados, nenhum, um, varios, erro } = t.busca;
+const dadosEstruturados = { "@context": "https://schema.org", "@type": "WebSite", name: SITE.nome, url: new URL(inicio, SITE.url).href, inLanguage: t.lang };
 ---
-<Base
-  idioma={idioma}
-  titulo={primeira ? undefined : t.paginacao.titulo(pagina)}
-  caminho={caminhos.pagina(pagina)}
-  versoes={primeira ? await versoesDe((c) => c.inicio) : undefined}
-  dadosEstruturados={primeira ? dadosEstruturados : undefined}
->
-  {primeira ? (
-    <div class="largura abertura">
-      <h1>{t.frase[0]} <span>{t.frase[1]}</span></h1>
-      {destaque && (
-        <article class="destaque escuro">
-          <div class="destaque-texto">
-            <h2 class="destaque-titulo"><a href={caminhos.post(destaque.id)}>{destaque.data.titulo}</a></h2>
-            <p>{destaque.data.resumo}</p>
-            <Dados post={destaque} />
-          </div>
-          <Capa post={destaque} tamanhos="(min-width: 48rem) 40vw, 100vw" principal />
-        </article>
-      )}
-    </div>
-  ) : (
-    <div class="largura cabeca"><h1>{t.paginacao.titulo(pagina)}</h1></div>
-  )}
-  <div class="largura miolo">
-    {todos.length === 0 && <p>{t.vazio}</p>}
-    <Tags idioma={idioma} tags={agruparPorTag(todos)} rotulo={t.assuntos} />
-    <Lista posts={primeira ? posts.slice(1) : posts} />
-    <Paginacao idioma={idioma} atual={pagina} total={totalDePaginas(todos)} />
+<Base idioma={idioma} titulo="Blog" caminho={inicio} versoes={await versoesDe((c) => c.inicio)} dadosEstruturados={dadosEstruturados}>
+  <div data-glow data-blog>
+    <section class="nz-hero nz-hero--short bl-hero" data-hero>
+      <div class="nz-wrap">
+        <h1 class="nz-display" data-split><span><Palavras texto={t.frase[0]} /></span>{" "}<span class="nz-accent"><Palavras texto={t.frase[1]} /></span></h1>
+        <p class="nz-lead nz-hero__in">{t.apoio}</p>
+        <form class="bl-find nz-hero__in" action={inicio} role="search" data-find data-indice={indice} data-textos={JSON.stringify({ todos: t.todos, resultados, nenhum, um, varios, erro })}>
+          <label class="bl-find__field">
+            <Icone nome="magnifying-glass" />
+            <input type="search" name="q" autocomplete="off" enterkeyhint="search" placeholder={t.busca.pergunta} aria-label={t.busca.pergunta} />
+          </label>
+          <noscript><p class="bl-find__status">{t.busca.semScript}</p></noscript>
+          {tags.length > 0 && (
+            <nav class="bl-tags" aria-label={t.assuntos}>
+              <a href={inicio} data-tag="" aria-current="true">{t.tudo}</a>
+              {tags.map((g) => <a href={tag(g.slug)} data-tag={g.slug}>{g.nome}</a>)}
+            </nav>
+          )}
+          <p class="bl-find__status" role="status" data-status></p>
+        </form>
+      </div>
+    </section>
+
+    {posts.length ? <Fichario idioma={idioma} posts={posts.slice(0, TEXTOS_NO_FICHARIO)} /> : <div class="nz-wrap"><p class="bl-none">{t.vazio}</p></div>}
+
+    {/* É aqui que aparecem os resultados da busca. */}
+    <section class="nz-section nz-section--sm bl-index" data-list aria-labelledby="lista-titulo" hidden={posts.length < 2}>
+      <div class="nz-wrap">
+        <h2 class="nz-h2" id="lista-titulo">{t.todos}</h2>
+        <Lista posts={posts} />
+        <p class="bl-none" data-none hidden>{nenhum}</p>
+      </div>
+    </section>
+
+    <section class="nz-section" id="sobre">
+      <div class="nz-wrap bl-about">
+        <span class="nz-eyebrow">{t.sobre.chamada}</span>
+        <p class="nz-statement" data-highlight><Palavras texto={t.sobre.texto[0]} acendem />{" "}<em><Palavras texto={t.sobre.texto[1]} acendem /></em></p>
+        <a class="nz-link-arrow" href={rss}>{t.sobre.rss} <Icone nome="arrow-right" /></a>
+      </div>
+    </section>
   </div>
 </Base>

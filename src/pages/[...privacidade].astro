@@ -1,6 +1,9 @@
 ---
-import { CAMINHOS, type Idioma } from "../idiomas";
+import Palavras from "../components/Palavras.astro";
+import Sumario from "../components/Sumario.astro";
+import { CAMINHOS, TEXTOS, type Idioma } from "../idiomas";
 import Base from "../layouts/Base.astro";
+import { prepararTexto } from "../lib/artigo";
 import { renderizar } from "../lib/markdown";
 import { idiomasNoAr, rota, versoesDe } from "../lib/posts";
 import { dataPorExtenso, diaIso } from "../lib/texto";
@@ -21,11 +24,30 @@ const PAGINA: Record<Idioma, { titulo: string; descricao: string; data: string; 
   es: { titulo: "Política de privacidad", descricao: `Qué datos trata el blog de ${SITE.nome}, para qué, y cómo hacer solicitudes sobre los tuyos.`, data: "Actualizada el", texto: es },
 };
 const { titulo, descricao, data, texto } = PAGINA[idioma];
+// O primeiro parágrafo e a lista logo abaixo dele, que resumem a política, viram a abertura; o resto segue igual.
+const inteiro = renderizar(texto, idioma);
+const [abertura, resumo, pontos] = inteiro.match(/^\s*<p>([\s\S]*?)<\/p>\s*<ul>([\s\S]*?)<\/ul>/) ?? [];
+if (!abertura) throw new Error(`src/privacidade/${idioma}.md deve começar com um parágrafo e uma lista`);
+const { html, titulos } = prepararTexto(inteiro.slice(abertura.length));
 ---
 <Base idioma={idioma} titulo={titulo} descricao={descricao} caminho={CAMINHOS[idioma].privacidade} versoes={await versoesDe((c) => c.privacidade)}>
-  <div class="largura cabeca">
-    <h1>{titulo}</h1>
-    <p>{data} <time datetime={diaIso(ATUALIZADA)}>{dataPorExtenso(ATUALIZADA, idioma)}</time></p>
+  <header class="nz-hero nz-hero--short bl-legal" data-hero>
+    <div class="nz-wrap">
+      <div class="nz-hero__row">
+        <h1 class="nz-display" data-split><Palavras texto={titulo} /></h1>
+        <div class="bl-legal__intro nz-hero__in">
+          <p class="nz-lead" set:html={resumo} />
+          <p class="bl-legal__date">{data} <time datetime={diaIso(ATUALIZADA)}>{dataPorExtenso(ATUALIZADA, idioma)}</time></p>
+        </div>
+      </div>
+      <ul class="bl-legal__cards nz-hero__in" set:html={pontos} />
+    </div>
+  </header>
+  <div class="nz-wrap bl-read bl-read--legal">
+    <aside class="bl-side"><Sumario titulos={titulos} rotulo={TEXTOS[idioma].nestaPagina} /></aside>
+    <div class="bl-prose" data-prose set:html={html} />
   </div>
-  <div class="largura miolo"><div class="texto" set:html={renderizar(texto, idioma)} /></div>
 </Base>
+<script>
+  import "../scripts/artigo";
+</script>

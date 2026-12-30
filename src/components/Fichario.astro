@@ -1,0 +1,44 @@
+---
+// Os textos mais recentes como fichas, uma atrás da outra. Sem JavaScript, aparecem em sequência.
+import { CAMINHOS, TEXTOS, type Idioma } from "../idiomas";
+import type { Post } from "../lib/posts";
+import Botao from "./Botao.astro";
+import Capa from "./Capa.astro";
+import Dados from "./Dados.astro";
+import Icone from "./Icone.astro";
+
+interface Props {
+  idioma: Idioma;
+  posts: Post[];
+}
+const { idioma, posts } = Astro.props;
+const t = TEXTOS[idioma];
+---
+<section class="bl-cabinet" data-cabinet aria-label={t.recentes}>
+  <div class="nz-wrap">
+    <div class="bl-cabinet__stage">
+      {posts.map((post) => {
+        const href = CAMINHOS[idioma].post(post.id);
+        return (
+          <article class="bl-sheet" data-sheet>
+            <button class="bl-sheet__tab" type="button"><b></b><span>{post.data.titulo}</span></button>
+            <div class="bl-sheet__card">
+              <a class="bl-sheet__cover" href={href} tabindex="-1" aria-hidden="true"><Capa post={post} tamanhos="(min-width: 861px) 50vw, 100vw" /></a>
+              <div class="bl-sheet__copy">
+                <Dados post={post} />
+                <h2><a href={href}>{post.data.titulo}</a></h2>
+                <p>{post.data.resumo}</p>
+                <Botao href={href} texto={t.ler} />
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    <div class="bl-cabinet__bar" data-bar hidden>
+      <button type="button" data-prev aria-label={t.anterior}><Icone nome="arrow-left" /></button>
+      <span class="bl-cabinet__count"><b data-cur>01</b><i><i></i></i><span data-total>01</span></span>
+      <button type="button" data-next aria-label={t.proximo}><Icone nome="arrow-right" /></button>
+    </div>
+  </div>
+</section>

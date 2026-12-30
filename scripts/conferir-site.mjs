@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { CAMINHOS, IDIOMAS } from "../src/idiomas.ts";
+import { CAMINHOS } from "../src/idiomas.ts";
 
 const RAIZ = ".cloudflare/output/v1/workers/default/assets";
 const arquivos = (await readdir(RAIZ, { recursive: true })).map((a) => a.replaceAll("\\", "/"));
@@ -56,12 +56,11 @@ for (const [url, outras] of versoes) {
   for (const outra of outras) if (!versoes.get(outra)?.has(url)) erros.push(`${canonicos.get(url)}: tradução sem volta em ${outra}`);
 }
 
-const buscas = new Set(IDIOMAS.map((i) => CAMINHOS[i].busca));
 const mapa = await readFile(join(RAIZ, "sitemap.xml"), "utf8");
 const noMapa = [...mapa.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 for (const url of noMapa) if (!existe(new URL(url).pathname)) erros.push(`sitemap.xml: ${url} não existe`);
 for (const url of canonicos.keys()) {
-  if (!noMapa.includes(url) && !buscas.has(new URL(url).pathname)) erros.push(`sitemap.xml: falta ${url}`);
+  if (!noMapa.includes(url)) erros.push(`sitemap.xml: falta ${url}`);
 }
 for (const { indice } of Object.values(CAMINHOS)) {
   if (!existe(indice)) continue; // idioma ainda sem textos

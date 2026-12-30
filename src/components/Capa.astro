@@ -1,43 +1,48 @@
 ---
-import { LADO, simboloDe, temaDe } from "../lib/simbolo";
-import type { Post } from "../lib/posts";
+import { semTags } from "../lib/artigo";
+import { FORMACOES, pecasDe } from "../lib/capa";
+import { listarPosts, type Post } from "../lib/posts";
 import { SITE } from "../site";
+import Icone from "./Icone.astro";
 
 interface Props {
   post: Post;
-  /** Largura em que a capa aparece, no formato do atributo `sizes`. */
+  /** Largura em que a foto aparece, no formato do atributo `sizes`. */
   tamanhos: string;
+  /** Capa do próprio texto: a foto carrega antes e a animação roda desde o início. */
   principal?: boolean;
 }
 const { post, tamanhos, principal = false } = Astro.props;
-const { capa_chave, capa_larguras, capa_extensao, capa_alt } = post.data;
-const larguras = [...(capa_larguras ?? [])].sort((a, b) => a - b);
-const endereco = (l: number) => `${SITE.midia}/${capa_chave}/${l}.${capa_extensao}`;
+const d = post.data;
+const larguras = [...(d.capa_larguras ?? [])].sort((a, b) => a - b);
+const endereco = (l: number) => `${SITE.midia}/${d.capa_chave}/${l}.${d.capa_extensao}`;
+const foto = d.capa_chave && larguras.length;
+// Contada do mais antigo, para um texto novo não mudar a capa dos outros.
+const mesmoIdioma = await listarPosts(d.idioma);
+const ordem = mesmoIdioma.length - 1 - mesmoIdioma.findIndex((p) => p.id === post.id);
+const formacao = FORMACOES[ordem % FORMACOES.length];
+const pecas = foto ? [] : pecasDe(post.id, [d.titulo, d.resumo, ...d.tags.map((t) => t.nome)].join(" "), semTags(post.rendered?.html ?? ""));
 ---
-{capa_chave && larguras.length ? (
-  <div class="capa">
+{foto ? (
+  <div class="bl-cover">
     <img
       src={endereco(larguras.at(-1)!)}
       srcset={larguras.map((l) => `${endereco(l)} ${l}w`).join(", ")}
       sizes={tamanhos}
-      alt={principal ? capa_alt : ""}
+      alt={principal ? (d.capa_alt ?? "") : ""}
       loading={principal ? "eager" : "lazy"}
       fetchpriority={principal ? "high" : "auto"}
       decoding="async"
     />
   </div>
 ) : (
-  <div class:list={["capa", `campo-${temaDe(post.id)}`]} aria-hidden="true">
-    <svg class="simbolo" viewBox={`0 0 ${LADO} ${LADO}`}>
-      <g class="simbolo-giro">
-        {[0, 90, 180, 270].map((giro) => (
-          <g transform={`rotate(${giro} 20 20)`}>
-            {simboloDe(post.id).map((p) => (
-              <path class={p.destaque ? "peca-destaque" : "peca"} d={p.forma} transform={p.posicao} />
-            ))}
-          </g>
-        ))}
-      </g>
-    </svg>
+  <div class:list={["bl-cover", `bl-cover--${formacao}`, { "is-live": principal }]} aria-hidden="true">
+    <div class="bl-cover__stage">
+      <span class="bl-cover__frame"><i></i><i></i><i></i></span>
+      <span class="bl-cover__core"><Icone nome={pecas[0]!.icone} /></span>
+      {pecas.map((p) => (
+        <span class="bl-piece"><Icone nome={p.icone} class="bl-piece__ic" /><span class={`bl-bit bl-bit--${p.desenho}`}>{Array.from({ length: p.partes }, () => <i></i>)}</span></span>
+      ))}
+    </div>
   </div>
 )}

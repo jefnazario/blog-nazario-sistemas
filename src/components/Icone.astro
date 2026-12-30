@@ -1,0 +1,10 @@
+---
+import { icone, type NomeDeIcone } from "../lib/icones";
+
+interface Props {
+  nome: NomeDeIcone;
+  class?: string;
+}
+const { nome, class: classe } = Astro.props;
+---
+<i class:list={["fa", `fa-${nome}`, classe]} aria-hidden="true" set:html={icone(nome)} />

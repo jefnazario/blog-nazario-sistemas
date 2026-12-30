@@ -1,17 +1,14 @@
 ---
-import { CAMINHOS, TEXTOS } from "../idiomas";
+import { TEXTOS } from "../idiomas";
 import type { Post } from "../lib/posts";
 import { dataPorExtenso, diaIso } from "../lib/texto";
 
 interface Props {
   post: Post;
-  autor?: boolean;
 }
-const { post, autor = true } = Astro.props;
-const { idioma, publicado_em, autor_nome, autor_slug, minutos } = post.data;
+const { idioma, publicado_em, minutos } = Astro.props.post.data;
 ---
-<p class="dados">
+<p class="bl-meta">
   <time datetime={diaIso(publicado_em)}>{dataPorExtenso(publicado_em, idioma)}</time>
-  {autor && <a href={CAMINHOS[idioma].autor(autor_slug)}>{autor_nome}</a>}
   <span>{TEXTOS[idioma].leitura(minutos)}</span>
 </p>

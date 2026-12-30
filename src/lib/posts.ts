@@ -1,6 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { CAMINHOS, IDIOMAS, PADRAO, type Idioma } from "../idiomas";
-import { POSTS_POR_PAGINA } from "../site";
 
 export type Post = CollectionEntry<"posts">;
 
@@ -31,10 +30,6 @@ export const versoesDoPost = (post: Post, todos: Post[]): Versoes =>
 
 /** Parâmetro das páginas [...x].astro: o caminho sem a barra inicial; vazio na página inicial. */
 export const rota = (caminho: string) => caminho.slice(1) || undefined;
-
-export const totalDePaginas = (posts: Post[]) => Math.max(1, Math.ceil(posts.length / POSTS_POR_PAGINA));
-export const fatiar = (posts: Post[], pagina: number) =>
-  posts.slice((pagina - 1) * POSTS_POR_PAGINA, pagina * POSTS_POR_PAGINA);
 
 /** Tags em uso, em ordem alfabética, com os respectivos posts. */
 export function agruparPorTag(posts: Post[]) {

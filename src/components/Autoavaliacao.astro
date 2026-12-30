@@ -1,0 +1,25 @@
+---
+// O leitor marca quais títulos numerados do texto reconhece.
+import { TEXTOS, type Idioma } from "../idiomas";
+import type { Titulo } from "../lib/artigo";
+import Icone from "./Icone.astro";
+
+interface Props {
+  idioma: Idioma;
+  titulos: Titulo[];
+  /** A partir de quantos sinais a resposta muda. */
+  minimo: number;
+}
+const { idioma, titulos, minimo } = Astro.props;
+const t = TEXTOS[idioma].autoavaliacao;
+---
+<aside class="bl-check" data-check={minimo} data-textos={JSON.stringify(t)} aria-labelledby="autoavaliacao-titulo">
+  <div class="bl-check__head">
+    <p class="bl-check__title" id="autoavaliacao-titulo">{t.titulo}</p>
+    <p class="bl-check__score"><b data-check-n>0</b><span>/ {titulos.length}</span></p>
+  </div>
+  <ul>
+    {titulos.map((h) => <li><button type="button" aria-pressed="false"><Icone nome="check" /><span set:html={h.texto} /></button></li>)}
+  </ul>
+  <p class="bl-check__result" role="status" data-check-result>{t.inicio}</p>
+</aside>

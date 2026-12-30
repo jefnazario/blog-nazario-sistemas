@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CAMINHOS, IDIOMAS, linkDaEmpresa } from "../src/idiomas";
 import { buscar, type ItemDeBusca } from "../src/lib/busca";
+import { palavrasDe, prepararTexto } from "../src/lib/artigo";
+import { pecasDe } from "../src/lib/capa";
 import { renderizar } from "../src/lib/markdown";
-import { LADO, simboloDe, temaDe, TEMAS } from "../src/lib/simbolo";
 import { dataPorExtenso, diaIso, escaparXml, jsonParaScript, minutosDeLeitura } from "../src/lib/texto";
 import { SITE } from "../src/site";
 
@@ -46,9 +47,7 @@ describe("markdown", () => {
 describe("idiomas", () => {
   it("mantém o português na raiz e não repete endereços", () => {
     expect(CAMINHOS.pt).toMatchObject({ inicio: "/", sobre: "/sobre", busca: "/busca", privacidade: "/privacidade", rss: "/rss.xml" });
-    expect(CAMINHOS.pt.pagina(1)).toBe("/");
-    expect(CAMINHOS.pt.pagina(2)).toBe("/pagina/2");
-    expect(CAMINHOS.en.pagina(1)).toBe("/en");
+    expect(CAMINHOS.en.inicio).toBe("/en");
     expect(CAMINHOS.en.post("x")).toBe("/en/blog/x");
     const todos = IDIOMAS.flatMap((i) => Object.values(CAMINHOS[i]).map((c) => (typeof c === "string" ? c : c("7" as never))));
     expect(new Set(todos).size).toBe(todos.length);
@@ -98,16 +97,36 @@ describe("texto", () => {
   });
 });
 
-describe("símbolo", () => {
+describe("capa", () => {
+  const icones = (slug: string, chamada = "", texto = "") => pecasDe(slug, chamada, texto).map((p) => p.icone);
   it("é estável para o mesmo texto e varia entre textos", () => {
-    expect(simboloDe("um-post")).toEqual(simboloDe("um-post"));
-    const desenhos = new Set(Array.from({ length: 200 }, (_, i) => JSON.stringify(simboloDe(`post-${i}`))));
-    expect(desenhos.size).toBeGreaterThan(190);
+    expect(icones("um-post")).toEqual(icones("um-post"));
+    expect(new Set(Array.from({ length: 50 }, (_, i) => icones(`post-${i}`).join())).size).toBeGreaterThan(45);
   });
-  it("tem quatro módulos e usa todos os temas", () => {
-    expect(simboloDe("x")).toHaveLength(4);
-    expect(LADO).toBe(40);
-    expect(new Set(Array.from({ length: 200 }, (_, i) => temaDe(`post-${i}`))).size).toBe(TEMAS.length);
+  it("tem seis peças diferentes, com os assuntos da chamada na frente e os do texto depois", () => {
+    const pecas = icones("x", "Planilha, papel e WhatsApp", "Um relatório por mês");
+    expect(pecas.slice(0, 4)).toEqual(["table", "file-lines", "whatsapp", "chart-bar"]);
+    expect(new Set(pecas).size).toBe(6);
+  });
+});
+
+describe("artigo", () => {
+  it("dá um endereço único a cada título e separa o número", () => {
+    const { html, titulos } = prepararTexto(renderizar("## 1. Ação **já**\n\n## Contato\n\n## Contato"));
+    expect(titulos).toEqual([
+      { id: "acao-ja", numerado: true, texto: "Ação já" },
+      { id: "contato-2", numerado: false, texto: "Contato" }, // "contato" já existe na página
+      { id: "contato-2-2", numerado: false, texto: "Contato" },
+    ]);
+    expect(html).toContain('<h2 id="acao-ja" class="bl-num"><b>1</b>');
+  });
+  it("só transforma em link com seta o parágrafo que é um link em negrito", () => {
+    expect(prepararTexto(renderizar("**[Fale](https://a.test)**")).html).toContain('class="nz-link-arrow"');
+    expect(prepararTexto(renderizar("Texto **[Fale](https://a.test)**")).html).not.toContain("nz-link-arrow");
+  });
+  it("deixa a busca encontrar palavras do texto", () => {
+    const item = { url: "a", titulo: "Outro", resumo: "", tags: [], texto: palavrasDe("<p>Falta de <b>organização</b></p>") };
+    expect(buscar([item], "organizacao")).toHaveLength(1);
   });
 });
 

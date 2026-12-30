@@ -1,0 +1,10 @@
+---
+/** Separa as palavras para que surjam uma a uma (nz-word) ou acendam com a rolagem (nz-hw). */
+interface Props {
+  texto: string;
+  acendem?: boolean;
+}
+const { texto, acendem = false } = Astro.props;
+const palavras = texto.trim().split(/\s+/);
+---
+{palavras.map((p, i) => <>{i > 0 && " "}{acendem ? <span class="nz-hw">{p}</span> : <span class="nz-word"><span>{p}</span></span>}</>)}

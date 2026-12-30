@@ -1,11 +1,14 @@
 ---
-import { render } from "astro:content";
+import Autoavaliacao from "../components/Autoavaliacao.astro";
+import Autoria from "../components/Autoria.astro";
 import Capa from "../components/Capa.astro";
-import Dados from "../components/Dados.astro";
+import Icone from "../components/Icone.astro";
 import Lista from "../components/Lista.astro";
-import Tags from "../components/Tags.astro";
+import Palavras from "../components/Palavras.astro";
+import Sumario from "../components/Sumario.astro";
 import { CAMINHOS, TEXTOS } from "../idiomas";
 import Base from "../layouts/Base.astro";
+import { AUTOAVALIACAO, prepararTexto } from "../lib/artigo";
 import { listarPosts, relacionados, rota, versoesDoPost } from "../lib/posts";
 import { SITE } from "../site";
 
@@ -21,7 +24,6 @@ export async function getStaticPaths() {
   }));
 }
 const { post, proximos, versoes } = Astro.props;
-const { Content } = await render(post);
 const d = post.data;
 const t = TEXTOS[d.idioma];
 const caminhos = CAMINHOS[d.idioma];
@@ -43,6 +45,13 @@ const dadosEstruturados = {
   author: { "@type": "Person", name: d.autor_nome, url: new URL(caminhos.autor(d.autor_slug), SITE.url).href },
   publisher: { "@type": "Organization", name: SITE.nome, url: SITE.url },
 };
+
+const { html, titulos } = prepararTexto(post.rendered?.html ?? "");
+const numerados = titulos.filter((h) => h.numerado);
+// A chave é o endereço em português; vale também para as traduções.
+const minimo = AUTOAVALIACAO[(versoes.pt ?? "").split("/").pop()!];
+const corte = minimo && numerados.length > minimo ? html.indexOf("<h2 ") : 0; // a autoavaliação entra depois da introdução
+const partilha = encodeURIComponent(url);
 ---
 <Base
   idioma={d.idioma}
@@ -55,23 +64,45 @@ const dadosEstruturados = {
   dadosEstruturados={dadosEstruturados}
 >
   <article>
-    <header class="largura post-cabeca">
-      <Capa post={post} tamanhos="(min-width: 48rem) 20rem, 100vw" principal />
-      <div>
-        <h1>{d.titulo}</h1>
-        {d.resumo && <p class="post-resumo">{d.resumo}</p>}
-        <Dados post={post} />
+    <header class="nz-hero nz-hero--short bl-head" data-hero>
+      <div class="nz-wrap bl-head__grid">
+        <div class="bl-head__copy">
+          <h1 data-split><Palavras texto={d.titulo} /></h1>
+          {d.resumo && <p class="nz-lead nz-hero__in">{d.resumo}</p>}
+          <Autoria post={post} />
+        </div>
+        <div class="bl-head__cover"><Capa post={post} tamanhos="(min-width: 1001px) 40vw, 100vw" principal /></div>
       </div>
     </header>
-    <div class="largura">
-      <div class="texto"><Content /></div>
-      <Tags idioma={d.idioma} tags={d.tags} rotulo={t.assuntosDoTexto} />
+
+    <div class="nz-wrap bl-read">
+      <aside class="bl-side">
+        <Sumario titulos={titulos} rotulo={t.nesteTexto} />
+        <div class="bl-share">
+          <span>{t.compartilhar}</span>
+          <a href={`https://wa.me/?text=${partilha}`} target="_blank" rel="noopener" aria-label="WhatsApp"><Icone nome="whatsapp" /></a>
+          <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${partilha}`} target="_blank" rel="noopener" aria-label="LinkedIn"><Icone nome="linkedin-in" /></a>
+          <button type="button" data-copy={url} data-ok={t.copiado} aria-label={t.copiar}><Icone nome="link" /></button>
+          <span class="bl-share__ok" role="status" data-copied></span>
+        </div>
+      </aside>
+      <div class="bl-prose" data-prose>
+        <Fragment set:html={html.slice(0, corte)} />
+        {corte > 0 && <Autoavaliacao idioma={d.idioma} titulos={numerados} minimo={minimo!} />}
+        <Fragment set:html={html.slice(corte)} />
+      </div>
     </div>
   </article>
+
   {proximos.length > 0 && (
-    <section class="largura continue" aria-labelledby="continue">
-      <h2 id="continue">{t.continue}</h2>
-      <Lista posts={proximos} nivel="h3" />
+    <section class="nz-section nz-section--sm" aria-labelledby="continue-titulo">
+      <div class="nz-wrap">
+        <h2 class="nz-h2" id="continue-titulo">{t.continue}</h2>
+        <Lista posts={proximos} />
+      </div>
     </section>
   )}
 </Base>
+<script>
+  import "../scripts/artigo";
+</script>

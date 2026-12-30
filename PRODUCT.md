@@ -24,7 +24,7 @@ Blog da Nazario Sistemas sobre software e tecnologia para negócios. Sucesso é 
 
 ## Brand Commitments
 
-Nome: Nazario Sistemas, sem acento, como no logotipo. A identidade é a de https://www.jnazario.com/, registrada em `src/styles/marca.css` e `src/marca/`: verde #00c07f, fonte Cabin, formas em pílula, losango do logotipo, temas claro e escuro. Assinatura: "Tecnologia é ferramenta. Pessoas são a solução." Texto sobre o verde é sempre escuro.
+Nome: Nazario Sistemas, sem acento, como no logotipo. A identidade é a de https://www.jnazario.com/, registrada em `src/styles/` e `src/marca/`: verde #00c07f, fonte Cabin, formas em pílula, losango do logotipo, temas claro e escuro. Assinatura: "Tecnologia é ferramenta. Pessoas são a solução." Texto sobre o verde é sempre escuro.
 
 ## Evidence on Hand
 

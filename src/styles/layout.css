@@ -1,0 +1,946 @@
+/* Topo e rodapé: cópia de css/layout.css do site da empresa (www.jnazario.com). Mudou lá, mude aqui.
+   Diferenças: a troca de idioma usa links, e nada fica escondido sem JavaScript. */
+:root {
+    --nz-green: #00c07f;
+    --nz-green-soft: #76F1A0;
+    --nz-green-deep: #0F3A2C;
+    --nz-bg: #020C08;
+    --nz-ink: #f2f7f4;
+    --nz-ink-2: rgba(242, 247, 244, 0.72);
+    --nz-ink-3: rgba(242, 247, 244, 0.5);
+    --nz-line: rgba(255, 255, 255, 0.09);
+    --nz-glass: rgba(12, 26, 20, 0.62);
+    --nz-glass-strong: rgba(10, 22, 17, 0.94);
+    --nz-raised: #00c07f;
+    --nz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --nz-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --nz-ink-on-green: #020C08; /* text on green backgrounds is always black */
+    /* Depth: a light rim on top + soft light glow around (works on the dark palette) */
+    --nz-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.04), 0 6px 18px -6px rgba(255, 255, 255, 0.1);
+    --nz-shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 18px 40px -18px rgba(255, 255, 255, 0.14);
+    /* Channels and surfaces that css/theme-light.css swaps (dark values here) */
+    --nz-ink-rgb: 242, 247, 244;
+    --nz-w: 255, 255, 255;            /* light overlays/rims on dark; dark ones in light mode */
+    --nz-k: 0, 0, 0;                  /* shadows */
+    --nz-ka: 1;                       /* shadow strength */
+    --nz-gs: 118, 241, 160;           /* green-soft glows and borders */
+    --nz-d: 2, 12, 8;                 /* dark glass behind chips */
+    --nz-amber: #f2c48d;
+    --nz-amber-rgb: 242, 196, 141;
+    --nz-amber-bg: #1b1810;
+    --nz-tint: #0c2a1e;               /* selected / hover, green-tinted */
+    --nz-section-alt: #06150f;
+    --nz-field: #0b1a14;
+    --nz-field-hover: #0e2119;
+    --nz-row-alt: #0d251b;
+    --nz-sunk: #04100b;
+    --nz-green-text: #00c07f;
+    --nz-soft-bg: rgba(255, 255, 255, 0.08); /* secondary pill button */         /* green words in headings and text */
+    --nz-shadow-green: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -6px rgba(0, 192, 127, 0.45);
+}
+
+html { background: var(--nz-bg); color-scheme: dark; scroll-padding-top: 40px; }
+html.nz-no-scroll { overflow: hidden; }
+
+/* ── Header shell: floats over the page, stays on top while scrolling ── */
+.nz-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 14px clamp(12px, 3vw, 32px) 0;
+    pointer-events: none;
+    font-family: var(--fonte);
+}
+.nz-header > * { pointer-events: auto; }
+/* Hidden while scrolling down: the bar slides up, the empty header box stays as the hover area that brings it back */
+.nz-header.is-hidden,
+.nz-header.is-peek { pointer-events: auto; } /* is-peek: shown by hover, keeps the area until the pointer really leaves */
+.nz-header.is-hidden .nz-nav { transform: translateY(calc(-100% - 72px)); /* clears its own shadow too */ }
+
+.nz-skip {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--nz-green);
+    color: var(--nz-ink-on-green);
+    font-weight: 600;
+    z-index: 2;
+}
+.nz-skip:focus { top: 14px; }
+
+.nz-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 1280px;
+    height: 72px;
+    margin: 0 auto;
+    padding: 10px 10px 10px 24px;
+    border-radius: 999px;
+    border: 1px solid var(--nz-line);
+    background: var(--nz-glass);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgba(var(--nz-w), 0.07), 0 12px 32px rgba(var(--nz-k), calc(0.35 * var(--nz-ka))), 0 10px 40px -16px rgba(var(--nz-w), 0.12);
+    transition: transform 0.45s var(--nz-ease);
+}
+
+.nz-nav__brand { display: flex; align-items: center; flex-shrink: 0; }
+.nz-nav__brand img { height: 48px; width: auto; display: block; }
+
+.nz-nav a,
+.nz-nav button,
+.nz-mobile a,
+.nz-mobile button,
+.nz-footer a { -webkit-tap-highlight-color: transparent; }
+
+.nz-nav :focus-visible,
+.nz-mobile :focus-visible,
+.nz-footer :focus-visible {
+    outline: 2px solid var(--nz-green-soft);
+    outline-offset: 3px;
+}
+
+/* ── Links + sliding hover pill ── */
+.nz-nav__links {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+.nz-nav__links::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--pill-w, 0);
+    transform: translateX(var(--pill-x, 0));
+    border-radius: 999px;
+    background: var(--nz-raised);
+    box-shadow: inset 0 1px 0 rgba(var(--nz-w), 0.1), 0 6px 16px -6px rgba(var(--nz-k), calc(0.7 * var(--nz-ka)));
+    opacity: 0;
+    transition: transform 0.34s var(--nz-ease), width 0.34s var(--nz-ease), opacity 0.2s ease;
+    pointer-events: none;
+}
+.nz-nav__links.has-pill::before { opacity: 1; }
+.nz-nav__links.is-instant::before { transition: opacity 0.3s; }
+.nz-nav__links > li { position: relative; z-index: 1; }
+
+.nz-nav__link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    color: var(--nz-ink-2);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.3s, background-color 0.3s;
+}
+.nz-nav__link:hover,
+.nz-nav__link:focus-visible { color: var(--nz-ink-on-green); }
+.nz-nav__link.is-active {
+    background: var(--nz-green);
+    color: var(--nz-ink-on-green);
+    font-weight: 600;
+}
+
+.nz-nav__caret { font-size: 10px; transition: transform 0.4s var(--nz-ease); }
+
+/* ── Services dropdown (opens on hover / keyboard focus) ── */
+.nz-drop {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 720px;
+    padding-top: 18px; /* hover bridge between link and panel */
+    transform: translate(-50%, 10px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.14s ease, transform 0.18s var(--nz-ease), visibility 0s linear 0.14s; /* leaves faster than it arrives */
+}
+.nz-nav__item--drop:hover .nz-drop,
+.nz-nav__item--drop:focus-within .nz-drop {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity 0.2s ease, transform 0.28s var(--nz-ease), visibility 0s;
+}
+.nz-nav__item--drop:hover .nz-nav__caret,
+.nz-nav__item--drop:focus-within .nz-nav__caret { transform: rotate(180deg); }
+
+.nz-drop > .nz-drop__panel,
+.nz-drop > .nz-drop__foot {
+    background: var(--nz-glass-strong);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid var(--nz-line);
+}
+.nz-drop__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 28px 28px 0 0;
+    border-bottom: 0 !important;
+    box-shadow: 0 24px 50px rgba(var(--nz-k), calc(0.5 * var(--nz-ka)));
+}
+.nz-drop__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+
+.nz-drop__item {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 12px 9px 9px;
+    border-radius: 18px;
+    color: var(--nz-ink);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: background-color 0.2s ease, opacity 0.24s ease, transform 0.34s var(--nz-ease);
+}
+.nz-nav__item--drop:hover .nz-drop__item,
+.nz-nav__item--drop:focus-within .nz-drop__item { opacity: 1; transform: none; }
+.nz-drop__list li:nth-child(2) .nz-drop__item { transition-delay: 0s, 0.03s, 0.03s; }
+.nz-drop__list li:nth-child(3) .nz-drop__item { transition-delay: 0s, 0.055s, 0.055s; }
+.nz-drop__list li:nth-child(4) .nz-drop__item { transition-delay: 0s, 0.075s, 0.075s; }
+/* hovered / selected item: green background, so the text and icons turn dark */
+.nz-drop__item.is-on { background: var(--nz-raised); color: var(--nz-ink-on-green); }
+.nz-drop__item.is-on .nz-drop__text small { color: rgba(2, 12, 8, 0.72); }
+
+.nz-drop__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(0, 192, 127, 0.12);
+    color: var(--nz-green-soft);
+    font-size: 17px;
+    transition: background-color 0.3s, color 0.3s, transform 0.4s var(--nz-spring);
+}
+.nz-drop__item.is-on .nz-drop__icon {
+    background: var(--nz-ink-on-green);
+    color: var(--nz-green-soft);
+    transform: scale(1.05);
+}
+.nz-drop__text { display: grid; gap: 2px; min-width: 0; }
+.nz-drop__text strong { font-size: 15px; font-weight: 600; }
+.nz-drop__text small { font-size: 13px; color: var(--nz-ink-3); line-height: 1.35; }
+.nz-drop__arrow {
+    font-size: 13px;
+    color: var(--nz-green-soft);
+    opacity: 0;
+    transform: rotate(-45deg) translateX(-6px);
+    transition: opacity 0.3s, transform 0.4s var(--nz-ease);
+}
+.nz-drop__item.is-on .nz-drop__arrow { opacity: 1; transform: rotate(-45deg); color: var(--nz-ink-on-green); }
+
+.nz-drop__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 0 0 28px 28px;
+    border-top: 1px solid var(--nz-line) !important;
+    box-shadow: 0 24px 50px rgba(var(--nz-k), calc(0.5 * var(--nz-ka)));
+}
+.nz-drop__foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    transition: background-color 0.25s, color 0.25s;
+}
+.nz-drop__foot i { font-size: 11px; transform: rotate(-45deg); transition: transform 0.4s var(--nz-ease); }
+@media (hover: hover) { .nz-drop__foot a:hover i { transform: rotate(-45deg) translateX(3px); } }
+.nz-drop__all {
+    color: var(--nz-green-soft);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+@media (hover: hover) { .nz-drop__all:hover { background: var(--nz-raised); color: var(--nz-ink-on-green); } }
+.nz-drop__talk {
+    color: var(--nz-ink-on-green);
+    background: var(--nz-green);
+    font-weight: 600;
+}
+@media (hover: hover) { .nz-drop__talk:hover { background: var(--nz-ink); } }
+
+/* ── Dropdown preview card with motion figures ── */
+.nz-drop__preview {
+    position: relative;
+    min-height: 236px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--nz-green-deep);
+    border: 1px solid rgba(var(--nz-gs), 0.14);
+}
+.nz-fig {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 16px;
+    color: var(--nz-ink);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.3s, transform 0.5s var(--nz-ease);
+}
+.nz-drop__preview[data-active="0"] .nz-fig--systems,
+.nz-drop__preview[data-active="1"] .nz-fig--platforms,
+.nz-drop__preview[data-active="2"] .nz-fig--apps,
+.nz-drop__preview[data-active="3"] .nz-fig--websites { opacity: 1; transform: none; }
+
+.nz-fig__art { position: relative; flex: 1; margin-bottom: 12px; }
+.nz-fig__count { font-size: 11px; letter-spacing: 0.14em; color: var(--nz-green-soft); margin-bottom: 4px; }
+.nz-fig strong { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.nz-fig small { font-size: 12px; color: var(--nz-ink-2); margin-top: 3px; }
+.nz-fig__art span { display: block; }
+
+/* 01 — custom systems: KPI chips + bars growing */
+.nz-fig__chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nz-fig__chips span {
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(var(--nz-w), 0.1);
+    position: relative;
+    overflow: hidden;
+}
+.nz-fig__chips span::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    height: 6px;
+    width: 55%;
+    border-radius: 3px;
+    background: var(--nz-green-soft);
+    opacity: 0.85;
+}
+.nz-fig__chips span:nth-child(2)::after { background: var(--nz-amber); width: 40%; }
+.nz-fig__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    height: 74px;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(var(--nz-w), 0.06);
+}
+.nz-fig__bars span {
+    flex: 1;
+    height: 100%;
+    border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(to top, var(--nz-green), var(--nz-green-soft));
+    transform-origin: bottom;
+    animation: nz-bar 2.8s var(--nz-ease) infinite;
+}
+.nz-fig__bars span:nth-child(1) { --h: 0.45; animation-delay: 0s; }
+.nz-fig__bars span:nth-child(2) { --h: 0.7; animation-delay: 0.12s; }
+.nz-fig__bars span:nth-child(3) { --h: 0.55; animation-delay: 0.24s; }
+.nz-fig__bars span:nth-child(4) { --h: 0.9; animation-delay: 0.36s; }
+.nz-fig__bars span:nth-child(5) { --h: 0.65; animation-delay: 0.48s; }
+.nz-fig__bars span:nth-child(6) { --h: 1; animation-delay: 0.6s; }
+@keyframes nz-bar {
+    0%, 100% { transform: scaleY(calc(var(--h) * 0.35)); }
+    45%, 70% { transform: scaleY(var(--h)); }
+}
+
+/* 02 — online platforms: browser window, cards filling in */
+.nz-fig__browser {
+    height: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(var(--nz-w), 0.07);
+    border: 1px solid rgba(var(--nz-w), 0.08);
+}
+.nz-fig__urlbar { height: 8px; width: 60%; border-radius: 4px; background: rgba(var(--nz-w), 0.16); margin-bottom: 10px; }
+.nz-fig__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.nz-fig__grid span {
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(var(--nz-w), 0.1);
+    animation: nz-card 3.2s var(--nz-ease) infinite;
+}
+.nz-fig__grid span:nth-child(2) { animation-delay: 0.3s; }
+.nz-fig__grid span:nth-child(3) { animation-delay: 0.6s; }
+.nz-fig__grid span:nth-child(4) { animation-delay: 0.9s; }
+@keyframes nz-card {
+    0%, 100% { background: rgba(var(--nz-w), 0.1); transform: none; }
+    20%, 45% { background: rgba(var(--nz-gs), 0.55); transform: translateY(-3px); }
+}
+
+/* 03 — mobile apps: two phones, list scrolling */
+.nz-fig--apps .nz-fig__art { display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
+.nz-fig__phone {
+    width: 64px;
+    height: 112px;
+    padding: 14px 7px 7px;
+    border-radius: 14px;
+    border: 2px solid rgba(var(--nz-gs), 0.6);
+    background: rgba(0, 192, 127, 0.14);
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    overflow: hidden;
+    animation: nz-float 3.6s ease-in-out infinite;
+}
+.nz-fig__phone--back {
+    opacity: 0.55;
+    transform: translateY(12px) rotate(6deg);
+    animation-delay: -1.8s;
+    border-color: rgba(var(--nz-w), 0.25);
+    background: rgba(var(--nz-w), 0.06);
+}
+.nz-fig__phone span {
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(var(--nz-w), 0.22);
+    animation: nz-list 2.4s var(--nz-ease) infinite;
+}
+.nz-fig__phone span:first-child { background: var(--nz-green-soft); height: 20px; }
+@keyframes nz-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+}
+@keyframes nz-list {
+    0% { transform: translateY(0); }
+    50%, 100% { transform: translateY(-20px); }
+}
+
+/* 04 — websites: page assembling itself */
+.nz-fig__page {
+    height: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(var(--nz-w), 0.07);
+    border: 1px solid rgba(var(--nz-w), 0.08);
+    display: grid;
+    align-content: start;
+    gap: 7px;
+}
+.nz-fig__hero {
+    height: 46px;
+    border-radius: 8px;
+    background: linear-gradient(120deg, rgba(var(--nz-gs), 0.5), rgba(0, 192, 127, 0.15));
+    animation: nz-grow-x 3s var(--nz-ease) infinite;
+    transform-origin: left;
+}
+.nz-fig__line { height: 7px; border-radius: 4px; background: rgba(var(--nz-w), 0.22); width: 85%; animation: nz-type 3s steps(12) infinite; }
+.nz-fig__line--short { width: 55%; animation-delay: 0.3s; }
+.nz-fig__btn { height: 14px; width: 34%; border-radius: 999px; background: var(--nz-green); animation: nz-pop 3s var(--nz-spring) infinite; }
+@keyframes nz-grow-x { 0% { transform: scaleX(0.2); } 30%, 100% { transform: scaleX(1); } }
+@keyframes nz-type { 0%, 15% { clip-path: inset(0 100% 0 0); } 55%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes nz-pop { 0%, 55% { opacity: 0; transform: scale(0.85); } 70%, 100% { opacity: 1; transform: scale(1); } }
+
+/* ── Language selector ── */
+.nz-lang { position: relative; }
+.nz-lang__toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--nz-ink-2);
+    font: 500 14px var(--fonte);
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+}
+.nz-lang:hover .nz-lang__toggle,
+.nz-lang.is-open .nz-lang__toggle { background: var(--nz-raised); color: var(--nz-ink-on-green); }
+.nz-lang__menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    display: grid;
+    min-width: 150px;
+    margin-top: 0;
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--nz-glass-strong);
+    border: 1px solid var(--nz-line);
+    box-shadow: 0 18px 40px rgba(var(--nz-k), calc(0.5 * var(--nz-ka)));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transform-origin: 100% 0;
+    transition: opacity 0.13s ease, transform 0.16s var(--nz-ease), visibility 0s linear 0.13s;
+}
+.nz-lang__menu::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.nz-lang:hover .nz-lang__menu,
+.nz-lang.is-open .nz-lang__menu,
+.nz-lang:focus-within .nz-lang__menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(8px);
+    transition: opacity 0.18s ease, transform 0.24s var(--nz-ease), visibility 0s;
+}
+.nz-lang:hover .nz-nav__caret,
+.nz-lang.is-open .nz-nav__caret { transform: rotate(180deg); }
+.nz-lang__menu a {
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--nz-ink-2);
+    font: 500 14px var(--fonte);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+@media (hover: hover) { .nz-lang__menu a:hover { background: var(--nz-raised); color: var(--nz-ink-on-green); } }
+.nz-lang__menu a[aria-current] { color: var(--nz-green-soft); font-weight: 600; }
+
+/* ── Theme toggle: sun and moon swap with a turn ── */
+.nz-theme {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nz-ink-2);
+    font-size: 16px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 0.25s, color 0.25s;
+}
+@media (hover: hover) { .nz-theme:hover { background: var(--nz-raised); color: var(--nz-ink-on-green); } }
+.nz-theme i {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: transform 0.55s var(--nz-spring), opacity 0.3s;
+}
+/* shows the theme you would switch to */
+.nz-theme__moon { transform: translateY(120%) rotate(-90deg); opacity: 0; }
+[data-theme="light"] .nz-theme__sun { transform: translateY(-120%) rotate(90deg); opacity: 0; }
+[data-theme="light"] .nz-theme__moon { transform: none; opacity: 1; }
+
+/* Switching theme: the new colors open as a circle from the button (js/layout.js, View Transitions).
+   Colors change at once underneath, so no element runs its own color transition meanwhile. */
+.nz-theme-swap *:not(.nz-theme i),
+.nz-theme-swap *::before,
+.nz-theme-swap *::after { transition: none !important; }
+.nz-theme-swap::view-transition-old(root),
+.nz-theme-swap::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Going from page to page: a short cross-fade with the navbar standing still (browsers without it just navigate) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .nz-vt-nav .nz-header { view-transition-name: nz-header; } /* only while navigating: the name would switch off the glass blur */
+    ::view-transition-old(root) { animation: nz-page-out 0.16s ease both; }
+    ::view-transition-new(root) { animation: nz-page-in 0.3s var(--nz-ease) both; }
+    ::view-transition-group(nz-header) { animation-duration: 0.2s; z-index: 2; }
+}
+@keyframes nz-page-out { to { opacity: 0; } }
+@keyframes nz-page-in { from { opacity: 0; } }
+
+/* Press feedback: everything clickable answers the finger */
+.nz-cta:active, .nz-theme:active, .nz-burger:active, .nz-lang__toggle:active, .nz-link-arrow:active,
+.nz-footer__social a:active { scale: 0.97; }
+.nz-theme, .nz-burger, .nz-lang__toggle { transition-property: background-color, color, scale; transition-duration: 0.25s, 0.25s, 0.16s; }
+
+/* Type details: balanced headings, no lonely last word, brand selection */
+:is(.nz-h2, .nz-display, .nz-case__title, .nz-footer__line) { text-wrap: balance; }
+.nz-home p { text-wrap: pretty; }
+::selection { background: var(--nz-green); color: var(--nz-ink-on-green); }
+:where(.nz-home) :is(a, button, summary):focus-visible { outline: 2px solid var(--nz-green-soft); outline-offset: 3px; }
+
+/* ── Contact button: color swap, text roll, wiggle, magnetic, arrow turns up ── */
+.nz-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding: 0 12px 0 22px;
+    border: 0; /* also used on <button>: no browser border */
+    border-radius: 999px;
+    font-family: inherit;
+    cursor: pointer;
+    background: var(--nz-green);
+    color: var(--nz-ink-on-green);
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    box-shadow: var(--nz-shadow-green);
+    transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.6s var(--nz-spring), scale 0.16s var(--nz-ease);
+}
+@media (hover: hover) { .nz-cta:hover { background: var(--nz-ink); box-shadow: inset 0 1px 0 #fff, 0 10px 28px -8px rgba(var(--nz-w), 0.35); animation: nz-wiggle 0.45s ease-in-out; } }
+.nz-cta__label { display: block; overflow: hidden; height: 1.3em; line-height: 1.3em; }
+/* the copy that rolls in from below is a text-shadow of the same label */
+.nz-cta__label > span { display: block; text-shadow: 0 1.3em currentColor; transition: transform 0.45s var(--nz-ease); }
+@media (hover: hover) { .nz-cta:hover .nz-cta__label > span { transform: translateY(-100%); } }
+.nz-cta__icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--nz-bg);
+    color: var(--nz-green-soft);
+    font-size: 14px;
+}
+.nz-cta__icon i { transition: transform 0.45s var(--nz-spring); }
+/* only the forward arrow turns (up-right, then up on hover); other icons (WhatsApp, e-mail, back arrow) stay upright */
+.nz-cta__icon i.fa-arrow-right { transform: rotate(-45deg); }
+@media (hover: hover) { .nz-cta:hover .nz-cta__icon i.fa-arrow-right { transform: rotate(-90deg); }
+.nz-cta:hover .nz-cta__icon i:not(.fa-arrow-right) { transform: scale(1.15); } }
+/* Variants used in page content */
+.nz-cta--soft {
+    background: var(--nz-soft-bg);
+    color: var(--nz-ink);
+    box-shadow: var(--nz-shadow-sm);
+}
+.nz-cta--soft .nz-cta__icon { background: var(--nz-green); color: var(--nz-ink-on-green); }
+@media (hover: hover) { .nz-cta--soft:hover { background: var(--nz-ink); color: var(--nz-bg); } }
+
+.nz-cta--lg { height: 64px; padding: 0 14px 0 30px; gap: 16px; font-size: 17px; }
+.nz-cta--lg .nz-cta__icon { width: 40px; height: 40px; font-size: 16px; }
+
+/* Plain text link with an arrow that slides on hover */
+.nz-link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid currentColor;
+    color: var(--nz-ink);
+    font-weight: 600;
+    transition: color 0.25s;
+}
+.nz-link-arrow i { font-size: 12px; transition: transform 0.4s var(--nz-ease); }
+@media (hover: hover) { .nz-link-arrow:hover { color: var(--nz-green-soft); }
+.nz-link-arrow:hover i { transform: translateX(4px); } }
+@keyframes nz-wiggle {
+    0%, 100% { rotate: 0deg; }
+    20% { rotate: -4deg; }
+    45% { rotate: 3deg; }
+    70% { rotate: -2deg; }
+}
+
+/* ── Burger + mobile panel ── */
+.nz-burger {
+    display: none;
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--nz-raised);
+    cursor: pointer;
+}
+.nz-burger span {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--nz-ink);
+    transition: transform 0.4s var(--nz-ease);
+}
+.nz-burger span:first-child { transform: translateY(-4px); }
+.nz-burger span:last-child { transform: translateY(4px); }
+.is-menu-open .nz-burger span:first-child { transform: rotate(45deg); }
+.is-menu-open .nz-burger span:last-child { transform: rotate(-45deg); }
+
+/* Full-screen panel: sits under the bar, over the page, never in the page flow */
+.nz-mobile {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--nz-bg);
+    opacity: 0;
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0 round 0 0 32px 32px);
+    transition: opacity 0.3s, clip-path 0.6s var(--nz-ease), visibility 0s linear 0.6s;
+}
+.is-menu-open .nz-mobile {
+    opacity: 1;
+    visibility: visible;
+    clip-path: inset(0 0 0 0 round 0);
+    transition: opacity 0.2s, clip-path 0.6s var(--nz-ease), visibility 0s;
+}
+.nz-mobile__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-height: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 100px clamp(20px, 5vw, 40px) max(24px, env(safe-area-inset-bottom));
+}
+.nz-mobile__links { list-style: none; margin: 0; padding: 0; }
+.nz-mobile__links > li {
+    border-bottom: 1px solid var(--nz-line);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.4s, transform 0.6s var(--nz-ease);
+}
+.is-menu-open .nz-mobile__links > li { opacity: 1; transform: none; }
+.is-menu-open .nz-mobile__links > li:nth-child(1) { transition-delay: 0.12s; }
+.is-menu-open .nz-mobile__links > li:nth-child(2) { transition-delay: 0.17s; }
+.is-menu-open .nz-mobile__links > li:nth-child(3) { transition-delay: 0.22s; }
+.is-menu-open .nz-mobile__links > li:nth-child(4) { transition-delay: 0.27s; }
+.is-menu-open .nz-mobile__links > li:nth-child(5) { transition-delay: 0.32s; }
+.nz-mobile__links > li > a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 0;
+    color: var(--nz-ink);
+    font-size: clamp(30px, 8.5vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+.nz-mobile__num {
+    min-width: 22px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--nz-green-soft);
+}
+.nz-mobile__links > li > a.is-active { color: var(--nz-green-text); }
+.nz-mobile__chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px 38px;
+    padding: 0;
+}
+.nz-mobile__chips a {
+    display: block;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--nz-w), 0.16);
+    color: var(--nz-ink-2);
+    font-size: 14px;
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.nz-mobile__chips a:hover,
+.nz-mobile__chips a:active { background: var(--nz-raised); color: var(--nz-ink-on-green); }
+.nz-mobile__foot {
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+.is-menu-open .nz-mobile__foot { opacity: 1; transition-delay: 0.32s; }
+.nz-mobile__lang {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(var(--nz-w), 0.05);
+}
+.nz-mobile__lang a {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--nz-ink-2);
+    font: 600 14px var(--fonte);
+    cursor: pointer;
+}
+.nz-mobile__lang a[aria-current] { background: var(--nz-green); color: var(--nz-ink-on-green); }
+.nz-cta--block { display: flex; justify-content: space-between; width: 100%; height: 58px; }
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+    .nz-nav__link { padding: 10px 10px; font-size: 14px; }
+    .nz-drop { width: 640px; }
+    .nz-drop__panel { grid-template-columns: minmax(0, 1fr) 220px; }
+}
+@media (max-width: 960px) {
+    .nz-header { padding-top: 10px; }
+    .nz-nav { z-index: 2; height: 66px; padding: 7px 7px 7px 20px; }
+    .nz-nav__brand { margin-right: auto; }
+    .nz-nav__brand img { height: 42px; }
+    .nz-nav__links,
+    .nz-nav > .nz-lang,
+    .nz-nav > .nz-cta { display: none; }
+    .nz-burger { display: block; }
+    .nz-mobile { display: block; }
+}
+/* tablets and phones in landscape keep the contact button in the bar */
+@media (max-width: 960px) and (min-width: 600px) {
+    .nz-nav > .nz-cta { display: inline-flex; margin-right: 6px; }
+}
+/* phones in landscape: short viewport, so links go in two columns */
+@media (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
+    .nz-header { padding-top: 8px; }
+    .nz-nav { height: 56px; padding: 5px 5px 5px 18px; }
+    .nz-nav__brand img { height: 36px; }
+    .nz-burger { width: 46px; height: 46px; }
+    .nz-burger span { left: 14px; right: 14px; }
+    .nz-nav > .nz-cta { height: 46px; padding-left: 18px; }
+    .nz-nav > .nz-cta .nz-cta__icon { width: 36px; height: 36px; }
+    .nz-mobile__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: end;
+        gap: 12px 32px;
+        max-width: none;
+        padding: 80px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+    }
+    .nz-mobile__links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-self: start; }
+    /* 2×2 links (Início, Sobre / Serviços, Projetos) with the service chips on a row below */
+    .nz-mobile__links > li:nth-child(3) { display: contents; }
+    .nz-mobile__links > li:nth-child(3) > a { border-bottom: 1px solid var(--nz-line); }
+    .nz-mobile__links > li > a { font-size: 26px; padding: 10px 0; }
+    .nz-mobile__chips { order: 1; grid-column: 1 / -1; margin: 14px 0 0; gap: 6px; }
+    .nz-mobile__chips a { padding: 7px 12px; font-size: 13px; }
+    .nz-mobile__foot { margin-top: 0; }
+    .nz-mobile__foot .nz-cta { display: none; } /* already in the bar */
+}
+
+/* ─────────────────────────────── Footer ─────────────────────────────── */
+.nz-footer {
+    position: relative;
+    overflow: hidden;
+    background: #04120c;
+    border-top: 1px solid var(--nz-line);
+    color: var(--nz-ink-2);
+    font-family: var(--fonte);
+}
+.nz-footer__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(56px, 8vw, 96px) clamp(20px, 4vw, 48px) 28px;
+}
+.nz-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 56px);
+}
+.nz-footer__brand img { height: 48px; width: auto; display: block; margin-bottom: 20px; }
+.nz-footer__brand p { max-width: 340px; font-size: 18px; line-height: 1.65; }
+.nz-footer__col h2 {
+    margin-bottom: 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--nz-green-soft);
+}
+.nz-footer__col ul { list-style: none; display: grid; gap: 10px; }
+.nz-footer__col a {
+    display: inline-block;
+    color: var(--nz-ink);
+    font-size: 15px;
+    transition: color 0.25s, transform 0.35s var(--nz-ease);
+}
+@media (hover: hover) { .nz-footer__col a:hover { color: var(--nz-green-soft); transform: translateX(4px); } }
+.nz-footer__social { display: flex; gap: 10px; margin-top: 18px; }
+.nz-footer__social a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--nz-raised);
+    color: var(--nz-ink-on-green);
+    font-size: 17px;
+    transition: background-color 0.25s, color 0.25s, transform 0.4s var(--nz-spring);
+}
+@media (hover: hover) { .nz-footer__social a:hover { background: var(--nz-green); color: var(--nz-ink-on-green); transform: translateY(-3px); } }
+
+.nz-footer__sign {
+    margin-top: clamp(56px, 8vw, 96px);
+    padding-top: clamp(32px, 5vw, 56px);
+    border-top: 1px solid var(--nz-line);
+}
+.nz-footer__eyebrow {
+    display: block;
+    margin-bottom: 18px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--nz-green-soft);
+}
+.nz-footer__line {
+    font-size: clamp(40px, 7.4vw, 104px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--nz-ink);
+}
+.nz-footer__line > span { display: block; }
+.nz-footer__accent { color: var(--nz-green-text); }
+.nz-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.2em; margin-bottom: -0.12em; } /* a folga evita cortar g, p, ç */
+.nz-word > span {
+    display: inline-block;
+    transition: transform 0.9s var(--nz-ease);
+    transition-delay: calc(var(--i, 0) * 70ms); /* src/scripts/layout.ts numera as palavras */
+}
+.nz-js .nz-word > span { transform: translateY(130%); }
+.nz-js .is-visible .nz-word > span { transform: none; }
+
+.nz-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: clamp(40px, 6vw, 72px);
+    padding-top: 22px;
+    border-top: 1px solid var(--nz-line);
+    font-size: 13px;
+    color: var(--nz-ink-3);
+}
+.nz-footer__links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.nz-footer__links a:not(.nz-footer__top) { color: var(--nz-ink-2); transition: color 0.25s; }
+@media (hover: hover) { .nz-footer__links a:not(.nz-footer__top):hover { color: var(--nz-green-soft); } }
+.nz-footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--nz-ink-2);
+    transition: color 0.25s;
+}
+.nz-footer__top i { transition: transform 0.4s var(--nz-ease); }
+@media (hover: hover) { .nz-footer__top:hover { color: var(--nz-green-soft); }
+.nz-footer__top:hover i { transform: translateY(-3px); } }
+
+@media (max-width: 900px) {
+    .nz-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nz-footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+    .nz-footer__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nz-header *, .nz-footer * { animation: none !important; transition-duration: 0.01ms !important; }
+}

@@ -4,6 +4,8 @@ export interface ItemDeBusca {
   titulo: string;
   resumo: string;
   tags: string[];
+  /** Palavras do texto, já normalizadas. */
+  texto?: string;
 }
 
 export const normalizar = (texto: string) =>
@@ -16,7 +18,7 @@ export function buscar(itens: ItemDeBusca[], consulta: string): ItemDeBusca[] {
   return itens
     .map((item) => {
       const titulo = normalizar(item.titulo);
-      const tudo = `${titulo} ${normalizar(item.resumo)} ${normalizar(item.tags.join(" "))}`;
+      const tudo = `${titulo} ${normalizar(item.resumo)} ${normalizar(item.tags.join(" "))} ${item.texto ?? ""}`;
       const pontos = termos.every((t) => tudo.includes(t)) ? 1 + termos.filter((t) => titulo.includes(t)).length : 0;
       return { item, pontos };
     })

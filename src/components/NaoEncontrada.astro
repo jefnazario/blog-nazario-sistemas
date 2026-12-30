@@ -1,17 +1,19 @@
 ---
 import { CAMINHOS, TEXTOS, type Idioma } from "../idiomas";
 import Base from "../layouts/Base.astro";
+import Palavras from "./Palavras.astro";
 
 interface Props {
   idioma: Idioma;
 }
 const { idioma } = Astro.props;
-const { inicio, busca } = CAMINHOS[idioma];
 const t = TEXTOS[idioma].naoEncontrada;
 ---
 <Base idioma={idioma} titulo={t.titulo}>
-  <div class="largura cabeca">
-    <h1>{t.titulo}</h1>
-    <p>{t.antes} <a href={busca}>{t.busca}</a> {t.meio} <a href={inicio}>{t.textos}</a>.</p>
-  </div>
+  <header class="nz-hero nz-hero--short bl-simple" data-hero>
+    <div class="nz-wrap">
+      <h1 class="nz-display" data-split><Palavras texto={t.titulo} /></h1>
+      <p class="nz-lead nz-hero__in">{t.antes} <a class="bl-link" href={CAMINHOS[idioma].inicio}>{t.inicio}</a>.</p>
+    </div>
+  </header>
 </Base>

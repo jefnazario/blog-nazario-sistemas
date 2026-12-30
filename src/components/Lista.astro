@@ -3,23 +3,21 @@ import { CAMINHOS } from "../idiomas";
 import type { Post } from "../lib/posts";
 import Capa from "./Capa.astro";
 import Dados from "./Dados.astro";
+import Icone from "./Icone.astro";
 
 interface Props {
   posts: Post[];
-  nivel?: "h2" | "h3";
-  autor?: boolean;
 }
-const { posts, nivel: Titulo = "h2", autor } = Astro.props;
+const { posts } = Astro.props;
 ---
-<ul class="lista">
+<ul class="bl-rows" data-rows>
   {posts.map((post) => (
-    <li class="item">
-      <Capa post={post} tamanhos="(min-width: 48rem) 10rem, 5.5rem" />
-      <div>
-        <Titulo class="item-titulo"><a href={CAMINHOS[post.data.idioma].post(post.id)}>{post.data.titulo}</a></Titulo>
-        {post.data.resumo && <p class="item-resumo">{post.data.resumo}</p>}
-        <Dados post={post} autor={autor} />
-      </div>
+    <li class="bl-row" data-tags={post.data.tags.map((t) => t.slug).join(" ")}>
+      <a href={CAMINHOS[post.data.idioma].post(post.id)}>
+        <span class="bl-row__copy"><strong>{post.data.titulo}</strong><span>{post.data.resumo}</span><Dados post={post} /></span>
+        <span class="bl-row__cover"><Capa post={post} tamanhos="190px" /></span>
+        <Icone nome="arrow-right" class="bl-row__go" />
+      </a>
     </li>
   ))}
 </ul>

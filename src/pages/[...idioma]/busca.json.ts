@@ -1,6 +1,7 @@
 import type { APIRoute, InferGetStaticPropsType } from "astro";
 import { CAMINHOS } from "../../idiomas";
 import type { ItemDeBusca } from "../../lib/busca";
+import { palavrasDe } from "../../lib/artigo";
 import { idiomasNoAr, listarPosts, rota } from "../../lib/posts";
 
 export const getStaticPaths = async () =>
@@ -8,11 +9,12 @@ export const getStaticPaths = async () =>
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export const GET: APIRoute<Props> = async ({ props: { idioma } }) => {
-  const itens: ItemDeBusca[] = (await listarPosts(idioma)).map(({ id, data }) => ({
+  const itens: ItemDeBusca[] = (await listarPosts(idioma)).map(({ id, data, rendered }) => ({
     url: CAMINHOS[idioma].post(id),
     titulo: data.titulo,
     resumo: data.resumo,
     tags: data.tags.map((t) => t.nome),
+    texto: palavrasDe(rendered?.html ?? ""),
   }));
   return Response.json(itens);
 };

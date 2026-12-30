@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { NomeDeIcone } from "../lib/icones";
+import Icone from "./Icone.astro";
+
+interface Props extends HTMLAttributes<"a"> {
+  texto: string;
+  icone?: NomeDeIcone;
+}
+const { texto, icone = "arrow-right", class: classe, ...resto } = Astro.props;
+---
+<a class:list={["nz-cta", classe]} data-magnetic {...resto}><span class="nz-cta__label"><span>{texto}</span></span><span class="nz-cta__icon"><Icone nome={icone} /></span></a>

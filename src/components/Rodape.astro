@@ -1,0 +1,66 @@
+---
+// Rodapé igual ao de www.jnazario.com (js/site-layout.js). Mudou lá, mude aqui.
+import logoClaro from "../marca/logo-claro.webp?url";
+import { CAMINHOS, linkDaEmpresa, TEXTOS, type Idioma } from "../idiomas";
+import { EMPRESA, SERVICOS, SITE } from "../site";
+import Icone from "./Icone.astro";
+import Palavras from "./Palavras.astro";
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const { menu, servicos, rodape: t, marca, contato } = TEXTOS[idioma];
+const { inicio, privacidade } = CAMINHOS[idioma];
+const link = (href: string) => linkDaEmpresa(href, idioma);
+---
+<footer class="nz-footer">
+  <div class="nz-footer__inner">
+    <div class="nz-footer__grid">
+      <div class="nz-footer__brand">
+        <a href={link(EMPRESA.site)} aria-label={marca}><img src={logoClaro} alt={SITE.nome} width="600" height="144" loading="lazy" /></a>
+        <p>{t.descricao}</p>
+      </div>
+      <div class="nz-footer__col">
+        <h2>{t.paginas}</h2>
+        <ul>
+          <li><a href={link(EMPRESA.site)}>{menu.inicio}</a></li>
+          <li><a href={link(EMPRESA.sobre)}>{menu.sobre}</a></li>
+          <li><a href={link(EMPRESA.servicos)}>{menu.servicos}</a></li>
+          <li><a href={link(EMPRESA.projetos)}>{menu.projetos}</a></li>
+          <li><a href={inicio}>Blog</a></li>
+          <li><a href={link(EMPRESA.contato)}>{menu.contato}</a></li>
+        </ul>
+      </div>
+      <div class="nz-footer__col">
+        <h2>{menu.servicos}</h2>
+        <ul>
+          <li><a href={link(EMPRESA.servicos)}>{servicos.todos}</a></li>
+          {SERVICOS.map((s, n) => <li><a href={link(s.href)}>{servicos.itens[n]!.titulo}</a></li>)}
+        </ul>
+      </div>
+      <div class="nz-footer__col">
+        <h2>{t.contato}</h2>
+        <ul><li><a href={`mailto:${EMPRESA.email}`}>{EMPRESA.email}</a></li></ul>
+        <div class="nz-footer__social">
+          <a href={`${EMPRESA.whatsapp}?text=${encodeURIComponent(contato.mensagem)}`} target="_blank" rel="noopener" aria-label="WhatsApp"><Icone nome="whatsapp" /></a>
+          <a href={EMPRESA.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icone nome="instagram" /></a>
+          <a href={EMPRESA.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icone nome="linkedin-in" /></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nz-footer__sign">
+      <span class="nz-footer__eyebrow">{t.desde}</span>
+      <p class="nz-footer__line" data-split><span><Palavras texto={t.assinatura[0]} /></span>{" "}<span class="nz-footer__accent"><Palavras texto={t.assinatura[1]} /></span></p>
+    </div>
+
+    <div class="nz-footer__bottom">
+      <span>© {new Date().getFullYear()} {SITE.nome}. {t.direitos}</span>
+      <span class="nz-footer__links">
+        <a href={privacidade}>{t.privacidade}</a>
+        <a class="nz-footer__top" href="#topo" data-scroll-top><span>{t.topo}</span> <Icone nome="arrow-up" /></a>
+      </span>
+    </div>
+  </div>
+</footer>
