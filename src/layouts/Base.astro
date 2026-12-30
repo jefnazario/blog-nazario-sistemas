@@ -31,6 +31,7 @@ interface Props {
 const { idioma, versoes = {}, titulo, descricao, caminho, imagem, artigo, dadosEstruturados } = Astro.props;
 const t = TEXTOS[idioma];
 const caminhos = CAMINHOS[idioma];
+const naInicial = caminho === caminhos.inicio; // só ela tem o brilho que segue o cursor
 const resumo = descricao ?? t.frase.join(" ");
 const alternativas = IDIOMAS.filter((i) => versoes[i]).map((i) => ({ lang: TEXTOS[i].lang, href: new URL(versoes[i]!, SITE.url).href }));
 if (versoes[PADRAO]) alternativas.push({ lang: "x-default", href: new URL(versoes[PADRAO], SITE.url).href });
@@ -66,8 +67,8 @@ const cartao = imagem ?? new URL("/cartao.jpg", SITE.url).href;
     {dadosEstruturados && <script is:inline type="application/ld+json" set:html={jsonParaScript(dadosEstruturados)} />}
   </head>
   <body>
-    <Topo idioma={idioma} versoes={versoes} naInicial={caminho === caminhos.inicio} />
-    <main id="conteudo" class="nz-home nz-blog" tabindex="-1">
+    <Topo idioma={idioma} versoes={versoes} naInicial={naInicial} />
+    <main id="conteudo" class="nz-home nz-blog" tabindex="-1" data-glow={naInicial || undefined}>
       <slot />
       <Contato idioma={idioma} />
     </main>
