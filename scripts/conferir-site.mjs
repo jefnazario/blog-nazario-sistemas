@@ -69,6 +69,7 @@ for (const { indice } of Object.values(CAMINHOS)) {
 
 const css = (await Promise.all(arquivos.filter((a) => a.endsWith(".css")).map((a) => readFile(join(RAIZ, a), "utf8")))).join("");
 if (!/\.is-live [^{}]*\{[^}]*infinite/.test(css)) erros.push("css: o build apagou a animação das capas");
+if (!/[;{]backdrop-filter:/.test(css)) erros.push("css: o build apagou o efeito de vidro do topo");
 
 if (erros.length) {
   console.error(erros.join("\n"));
