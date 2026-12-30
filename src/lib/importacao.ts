@@ -1,14 +1,15 @@
 import type pg from "pg";
 import { parse } from "yaml";
 import { z } from "zod";
-import { IDIOMAS, PADRAO, TEXTOS, type Idioma } from "../idiomas.ts";
+import { IDIOMAS, PADRAO, RESERVADOS, TEXTOS, type Idioma } from "../idiomas.ts";
 import { SITE } from "../site.ts";
 import { paraSlug } from "./texto.ts";
 
 const texto = (max: number) => z.string("deve ser um texto; coloque entre aspas").trim().max(max, `passa de ${max} caracteres`);
 const Post = z.object({
   titulo: texto(200).min(1, "está vazio"),
-  slug: texto(100).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use só letras minúsculas sem acento, números e hífens"),
+  slug: texto(100).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use só letras minúsculas sem acento, números e hífens")
+    .refine((s) => !RESERVADOS.has(s), "é o endereço de outra página do blog; escolha outro"),
   resumo: texto(500).default(""),
   tags: z
     .preprocess((v) => (typeof v === "string" ? v.split(",") : v), z.array(texto(50).refine(paraSlug, "tem uma tag sem letras nem números"), "deve ser uma lista"))

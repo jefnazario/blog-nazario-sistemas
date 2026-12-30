@@ -5,7 +5,7 @@ export const PADRAO: Idioma = "pt";
 
 const montar = (raiz: string, [autor, sobre, busca, privacidade]: [string, string, string, string]) => ({
   inicio: raiz || "/",
-  post: (slug: string) => `${raiz}/blog/${slug}`,
+  post: (slug: string) => `${raiz}/${slug}`,
   tag: (slug: string) => `${raiz}/tag/${slug}`,
   autor: (slug: string) => `${raiz}/${autor}/${slug}`,
   sobre: `${raiz}/${sobre}`, // endereço antigo: astro.config.mjs leva à página inicial, que reúne tudo
@@ -20,6 +20,11 @@ export const CAMINHOS = {
   en: montar("/en", ["author", "about", "search", "privacy"]),
   es: montar("/es", ["autor", "sobre", "buscar", "privacidad"]),
 } satisfies Record<Idioma, unknown>;
+
+/** Os posts ficam direto na raiz do idioma: nenhum pode usar o endereço de outra página. */
+export const RESERVADOS = new Set(
+  ["admin", "blog", "index", "404", ...Object.values(CAMINHOS).flatMap((c) => [c.inicio, c.tag(""), c.autor(""), c.sobre, c.busca, c.privacidade])].flatMap((c) => c.split("/")),
+);
 
 /** Leva o leitor à versão do site da empresa no idioma dele. Outros endereços ficam como estão. */
 export function linkDaEmpresa(href: string, idioma: Idioma): string {

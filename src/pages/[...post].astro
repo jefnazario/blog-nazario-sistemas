@@ -9,6 +9,7 @@ import Sumario from "../components/Sumario.astro";
 import { CAMINHOS, TEXTOS } from "../idiomas";
 import Base from "../layouts/Base.astro";
 import { AUTOAVALIACAO, prepararTexto } from "../lib/artigo";
+import { nomeDoAutor } from "../lib/autores";
 import { listarPosts, relacionados, rota, versoesDoPost } from "../lib/posts";
 import { SITE } from "../site";
 
@@ -42,7 +43,7 @@ const dadosEstruturados = {
   inLanguage: t.lang,
   mainEntityOfPage: url,
   image: imagem,
-  author: { "@type": "Person", name: d.autor_nome, url: new URL(caminhos.autor(d.autor_slug), SITE.url).href },
+  author: { "@type": "Person", name: nomeDoAutor(d), url: new URL(caminhos.autor(d.autor_slug), SITE.url).href },
   publisher: { "@type": "Organization", name: SITE.nome, url: SITE.url },
 };
 

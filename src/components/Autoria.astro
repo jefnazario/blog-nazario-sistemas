@@ -1,27 +1,24 @@
 ---
 // Quem escreveu, quando e quanto tempo leva.
-import fotoJeferson from "../marca/jeferson.webp?url";
 import { CAMINHOS, TEXTOS } from "../idiomas";
+import { AUTORES, nomeDoAutor } from "../lib/autores";
 import type { Post } from "../lib/posts";
 import { dataPorExtenso, diaIso } from "../lib/texto";
 
 interface Props {
   post: Post;
 }
-const { idioma, autor_nome, autor_slug, publicado_em, minutos } = Astro.props.post.data;
+const { data } = Astro.props.post;
+const { idioma, autor_slug, publicado_em, minutos } = data;
 const t = TEXTOS[idioma];
-/** Como cada autor aparece, pelo slug do cadastro. Quem não está aqui aparece com as iniciais. */
-const AUTORES: Record<string, { nome: string; foto: string; cargo: string }> = {
-  jeferson: { nome: "Jeferson Nazario", foto: fotoJeferson, cargo: t.fundador },
-};
 const autor = AUTORES[autor_slug];
-const nome = autor?.nome ?? autor_nome;
+const nome = nomeDoAutor(data);
 const iniciais = nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join("");
 ---
 <div class="bl-by nz-hero__in">
   <div class="bl-by__who">
     {autor ? <img src={autor.foto} alt="" width="168" height="168" /> : <span class="bl-by__face" aria-hidden="true">{iniciais}</span>}
-    <p><strong><a href={CAMINHOS[idioma].autor(autor_slug)}>{nome}</a></strong>{autor && <span>{autor.cargo}</span>}</p>
+    <p><strong><a href={CAMINHOS[idioma].autor(autor_slug)}>{nome}</a></strong>{autor && <span>{t[autor.cargo]}</span>}</p>
   </div>
   <dl>
     <div><dt>{t.publicado}</dt><dd><time datetime={diaIso(publicado_em)}>{dataPorExtenso(publicado_em, idioma)}</time></dd></div>

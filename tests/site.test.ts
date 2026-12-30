@@ -21,6 +21,9 @@ describe("busca", () => {
     expect(slugs("PROGRAMACAO")).toEqual(["b", "a"]);
     expect(slugs("programação")).toEqual(["b", "a"]);
   });
+  it("encontra pelo nome do autor", () => {
+    expect(buscar([...itens, { ...item("d", "Mais um"), autor: "Júlia Souza" }], "julia souza").map((i) => i.url)).toEqual(["d"]);
+  });
   it("exige todos os termos, em qualquer campo", () => {
     expect(slugs("tecnologia passos")).toEqual(["b"]);
     expect(slugs("tecnologia backup")).toEqual([]);
@@ -48,7 +51,7 @@ describe("idiomas", () => {
   it("mantém o português na raiz e não repete endereços", () => {
     expect(CAMINHOS.pt).toMatchObject({ inicio: "/", sobre: "/sobre", busca: "/busca", privacidade: "/privacidade", rss: "/rss.xml" });
     expect(CAMINHOS.en.inicio).toBe("/en");
-    expect(CAMINHOS.en.post("x")).toBe("/en/blog/x");
+    expect(CAMINHOS.en.post("x")).toBe("/en/x");
     const todos = IDIOMAS.flatMap((i) => Object.values(CAMINHOS[i]).map((c) => (typeof c === "string" ? c : c("7" as never))));
     expect(new Set(todos).size).toBe(todos.length);
   });

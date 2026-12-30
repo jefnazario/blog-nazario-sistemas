@@ -257,11 +257,8 @@ for (const el of $$("[data-highlight]")) {
   });
 }
 
-/* ── Listas: a capa se anima com o cursor ou o foco no link ── */
-for (const a of $$(".bl-row a")) {
-  const animar = (sim: boolean) => () => $(".bl-row__cover", a)!.classList.toggle("is-live", sim);
-  a.addEventListener("pointerenter", animar(true));
-  a.addEventListener("pointerleave", animar(false));
-  a.addEventListener("focus", animar(true));
-  a.addEventListener("blur", animar(false));
-}
+/* ── Listas: as capas se animam enquanto estão na tela ── */
+const naTela = new IntersectionObserver((vistas) => {
+  for (const v of vistas) v.target.classList.toggle("is-live", v.isIntersecting);
+});
+for (const capa of $$(".bl-row__cover")) naTela.observe(capa);

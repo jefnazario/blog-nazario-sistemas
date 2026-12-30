@@ -73,7 +73,7 @@ Para usar outra pasta: `npm run importar C:\caminho\da\pasta`.
 | Campo do cabeçalho | Regra |
 |---|---|
 | `titulo` | Até 200 caracteres. Se faltar, vale a primeira linha `# Título` do texto |
-| `slug` | Endereço e identidade do post. Se faltar, sai do nome do arquivo |
+| `slug` | Endereço (`blog.jnazario.com/slug`) e identidade do post. Se faltar, sai do nome do arquivo. Nomes de outras páginas, como `sobre`, são recusados |
 | `resumo` | Até 500 caracteres; aparece nas listas e no Google |
 | `tags` | Lista de nomes; as novas são criadas |
 | `status` | `rascunho`, `publicado` ou `agendado`. Se faltar, o post novo entra como rascunho e o existente fica como está |
@@ -98,5 +98,5 @@ Também vale o formato da ferramenta de textos: uma ficha com `**Título:**`, `*
 - A página inicial reúne os textos recentes, a busca, os assuntos, a lista completa e o Sobre. `/busca` e `/sobre` redirecionam para ela.
 - Post sem foto ganha uma capa animada (`src/lib/capa.ts`): os desenhos saem das palavras do texto e a formação alterna na ordem de publicação. Nada precisa ser feito ao publicar.
 - No texto, um título "1. Assunto" ganha o número em destaque, e um parágrafo que é só um link em negrito vira link com seta. O sumário é montado com os títulos `##` (`src/lib/artigo.ts`). A autoavaliação aparece só nos textos listados em `AUTOAVALIACAO`, no mesmo arquivo.
-- Nome completo, foto e cargo de um autor: `AUTORES`, em `src/components/Autoria.astro`. Quem não está lá aparece com o nome do painel e as iniciais.
+- Nome completo, foto e cargo de um autor: `AUTORES`, em `src/lib/autores.ts`. Quem não está lá aparece com o nome do painel e as iniciais.
 - `public/favicon.png` e `public/cartao.jpg` (imagem de compartilhamento) são os do site da empresa.

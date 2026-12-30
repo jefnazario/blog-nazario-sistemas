@@ -23,4 +23,4 @@ INSERT INTO tags (slug, nome) VALUES ('tecnologia', 'Tecnologia');
 INSERT INTO post_tags (post_id, tag_id)
 SELECT p.id, t.id FROM posts p, tags t WHERE p.slug = 'introducao-a-programacao' AND t.slug = 'tecnologia';
 
-INSERT INTO redirecionamentos (origem, destino) VALUES ('/blog/endereco-antigo', '/blog/introducao-a-programacao');
+INSERT INTO redirecionamentos (origem, destino) VALUES ('/blog/endereco-antigo', '/introducao-a-programacao');

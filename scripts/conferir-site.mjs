@@ -67,6 +67,9 @@ for (const { indice } of Object.values(CAMINHOS)) {
   for (const { url } of JSON.parse(await readFile(join(RAIZ, indice), "utf8"))) if (!existe(url)) erros.push(`${indice}: ${url} não existe`);
 }
 
+const css = (await Promise.all(arquivos.filter((a) => a.endsWith(".css")).map((a) => readFile(join(RAIZ, a), "utf8")))).join("");
+if (!/\.is-live [^{}]*\{[^}]*infinite/.test(css)) erros.push("css: o build apagou a animação das capas");
+
 if (erros.length) {
   console.error(erros.join("\n"));
   process.exit(1);

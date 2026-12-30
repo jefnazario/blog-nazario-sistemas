@@ -1,6 +1,7 @@
 import type { APIRoute, InferGetStaticPropsType } from "astro";
 import { CAMINHOS } from "../../idiomas";
 import type { ItemDeBusca } from "../../lib/busca";
+import { nomeDoAutor } from "../../lib/autores";
 import { palavrasDe } from "../../lib/artigo";
 import { idiomasNoAr, listarPosts, rota } from "../../lib/posts";
 
@@ -14,6 +15,7 @@ export const GET: APIRoute<Props> = async ({ props: { idioma } }) => {
     titulo: data.titulo,
     resumo: data.resumo,
     tags: data.tags.map((t) => t.nome),
+    autor: nomeDoAutor(data),
     texto: palavrasDe(rendered?.html ?? ""),
   }));
   return Response.json(itens);

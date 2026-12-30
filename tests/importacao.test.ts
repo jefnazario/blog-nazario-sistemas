@@ -56,6 +56,7 @@ describe("lerPost", () => {
     ["resumo: sem título", "Texto.", /^titulo: falta/],
     ["titulo: 2027", "Texto.", /^titulo: deve ser um texto/],
     ["titulo: T\nslug: Com Espaço", "Texto.", /^slug: use só/],
+    ["titulo: T\nslug: sobre", "Texto.", /^slug: é o endereço de outra/],
     ["titulo: T\nstatus: pronto", "Texto.", /^status: deve ser rascunho/],
     ["titulo: T\nidioma: fr", "Texto.", /^idioma: deve ser pt, en, es/],
     ["titulo: T\nstatus: agendado", "Texto.", /^agendado_para: é obrigatório/],

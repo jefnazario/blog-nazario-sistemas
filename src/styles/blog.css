@@ -79,11 +79,26 @@
 .bl-cover--steps .bl-cover__frame { width: 92cqw; height: 0.4cqw; margin: -0.2cqw 0 0 -46cqw; border: 0; border-radius: 1cqw; background: var(--nz-green); box-shadow: none; rotate: -30.6deg; }
 .bl-cover:not(.bl-cover--board) .bl-cover__frame i { display: none; }
 
-.is-live :is(.bl-piece, .bl-piece__ic, .bl-cover__frame, .bl-cover__core) { animation: 10s infinite backwards; }
-.is-live .bl-piece { animation-name: bl-piece; animation-delay: calc(var(--i) * 90ms); }
-.is-live .bl-piece__ic { animation-name: bl-tone; animation-delay: calc(var(--i) * 90ms); }
-.is-live .bl-cover__frame { animation-name: bl-frame; }
-.is-live .bl-cover__core { animation-name: bl-core; }
+/* O ciclo junta e solta as peças; por baixo dele, elas flutuam e os desenhos se mexem sem parar.
+   Escreva sempre o nome da animação no atalho: sem ele, o build troca a regra por "none". */
+.is-live .bl-piece { animation: bl-piece 10s calc(var(--i) * 90ms + var(--o, 0s)) infinite backwards, bl-float 2.6s ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
+.is-live .bl-piece__ic { animation: bl-tone 10s calc(var(--i) * 90ms + var(--o, 0s)) infinite backwards; }
+.is-live .bl-cover__frame { animation: bl-frame 10s var(--o, 0s) infinite backwards; }
+.is-live .bl-cover__core { animation: bl-core 10s var(--o, 0s) infinite backwards; }
+/* nas listas, cada capa está em um momento diferente, e só as peças se mexem */
+.bl-row:nth-child(3n + 2) { --o: -3.4s; }
+.bl-row:nth-child(3n) { --o: -6.7s; }
+.is-live:not(.bl-row__cover) .bl-bit i { animation: bl-fill 1.7s ease-in-out var(--k, 0s) infinite alternate; transform-origin: left; }
+.is-live:not(.bl-row__cover) .bl-bit--bars i { animation-name: bl-grow; transform-origin: bottom; }
+.is-live:not(.bl-row__cover) :is(.bl-bit--grid, .bl-bit--check) i { animation-name: bl-blink; }
+.is-live:not(.bl-row__cover) .bl-bit--chat i:nth-child(2) { transform-origin: right; }
+.bl-bit i:nth-child(3n + 2) { --k: -0.8s; }
+.bl-bit i:nth-child(3n) { --k: -1.9s; }
+.bl-bit i:nth-child(4n) { --k: -2.6s; }
+@keyframes bl-float { from { translate: 0 0.7cqw; } to { translate: 0 -0.7cqw; } }
+@keyframes bl-fill { from { transform: scaleX(0.55); } to { transform: none; } }
+@keyframes bl-grow { from { transform: scaleY(0.4); } to { transform: none; } }
+@keyframes bl-blink { from { opacity: 0.35; } to { opacity: 1; } }
 @keyframes bl-piece {
     0%, 26%, 100% { transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw)) rotate(calc(var(--r) * 1deg)) scale(var(--s)); animation-timing-function: ease-in-out; }
     13% { transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw - 1.6cqw)) rotate(calc(var(--r) * 0.6deg)) scale(var(--s)); animation-timing-function: ease-in-out; }
@@ -363,4 +378,4 @@ html:not(.nz-js) :is(.bl-check, .bl-toc__head b, [data-copy], .nz-theme, .nz-bur
     .bl-num b { width: 44px; height: 44px; border-radius: 14px; font-size: 20px; }
 }
 
-@media (prefers-reduced-motion: reduce) { .is-live :is(.bl-piece, .bl-piece__ic, .bl-cover__frame, .bl-cover__core) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .is-live .bl-cover__stage *, .bl-row .is-live * { animation: none !important; } }
